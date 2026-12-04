@@ -1,0 +1,57 @@
+# Redelivery Ready: project brief for Claude
+
+Read this at the start of every session.
+
+## What we're building
+
+An open-source tool that helps an aircraft lessor prepare for lease returns:
+
+1. **Read**: AI turns messy LLP records (PDFs, scans, spreadsheets) into structured part data.
+2. **Check**: a Java rules engine compares the current LLP status against the last status accepted by the lessor and flags discrepancies.
+3. **Decide**: analytics scores each aircraft's redelivery risk, estimates the cost of delay, and ranks which reviews to do first.
+
+Scope is locked: **Airbus A320 family, life-limited parts only** (engines, landing gear, APU). Anything outside that goes in `docs/later.md`, not into the code.
+
+## Hard rules
+
+- **Synthetic data only.** Never use real lessor, lessee, airline, aircraft serial numbers or maintenance records. Fictional names must be obviously fictional.
+- **Nothing from Salman's previous employers.** No code, data, screenshots or documents from IBS Software or its clients. Build only from public sources (IATA guidance, published papers) and our own synthetic data.
+- **AI proposes, code decides.** AI output is never trusted directly. Every value the AI extracts is validated by Java code before it is stored or used, and anything uncertain is flagged for human review, not guessed.
+- **No secrets in the repo.** API keys go in environment variables, never in code or committed files.
+
+## How to work with Salman
+
+- Work in **small steps**. One step = one clear change that can be run and checked.
+- Before writing code, say in 2-3 lines what you're about to do and why. Wait for a go-ahead on anything that changes the architecture, adds a dependency, or changes the database schema.
+- After each step: run the tests, show the result, and suggest a commit message.
+- Explain domain terms in plain English the first time they appear.
+- If a step fails, show the error and the fix. Never hide a failing test.
+
+## Tech and conventions
+
+- **Backend:** Java 21, Spring Boot 3.5, Maven. Package root `io.github.salmankareem1.redelivery`, one package per feature (`aircraft`, `parts`, `documents`, `rules`, `findings`, `analytics`).
+- **Database:** PostgreSQL with Flyway. Every schema change is a new migration file `V<n>__<description>.sql`; never edit an applied migration.
+- **AI:** Spring AI, model and API key from environment variables. Prompts live in `backend/src/main/resources/prompts/`.
+- **Frontend:** React + TypeScript + Vite, in `frontend/`. Charts with Recharts.
+- **Tests:** JUnit 5 + Mockito for Java; every rule in the rules engine has its own unit tests, including a case where it should NOT fire.
+- **Commits:** short imperative messages, e.g. `Add LLP status entity and migration`.
+
+## Domain glossary (expand in docs/glossary.md)
+
+- **Lessor / lessee:** the owner of the aircraft / the airline leasing it.
+- **Redelivery:** returning the aircraft to the lessor at the end of the lease.
+- **PRR:** pre-redelivery records review, done months before redelivery.
+- **LLP:** life-limited part, which must be retired after a set number of cycles (e.g. engine disks, landing gear).
+- **Cycles / CSN / TSN:** one take-off and landing = one cycle; CSN = cycles since new; TSN = time (hours) since new.
+- **BTB:** back-to-birth traceability, the unbroken history of a part from manufacture.
+- **LLP status sheet:** a table listing each LLP's part number, serial number, CSN, life limit and remaining cycles.
+- **MSN:** manufacturer serial number of the aircraft.
+
+## Background reading
+
+- Flanagan et al. (2026), *From turbulence to efficiency: Optimizing the Airbus A320 pre-redelivery records using DMAIC and lean principles*, Journal of Air Transport Management. https://doi.org/10.1016/j.jairtraman.2026.103030
+- IATA guidance on LLP traceability and aircraft leases.
+
+## Current status
+
+Day 1: skeleton in place (Spring Boot + PostgreSQL + React, `/api/aircraft` endpoint, 3 synthetic aircraft). Next: Day 2 glossary and data model.
