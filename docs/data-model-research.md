@@ -14,7 +14,7 @@ Date: 2026-12-09. Method: web search plus reading the sources listed at the end.
 
 ## Sources deliberately not read
 
-Per the project rule in `docs/glossary.md` (IATA text is not fed into AI tools), these were **identified by title page only** and not read:
+IATA's terms of use prohibit using its publications with AI tools, including for summaries or analyses. This is also the project rule in `docs/glossary.md`. These were therefore **identified by title page only** and not read, and no downloaded copies were kept:
 
 - IATA, *Guidance Material and Industry Framework for LLP & TCC Traceability Documentation*, Edition 2, September 2026.
 - IATA, *Guidance Material and Best Practices for LLPs Traceability*, 1st edition (2020).
