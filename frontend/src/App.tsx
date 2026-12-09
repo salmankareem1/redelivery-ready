@@ -4,7 +4,7 @@ import './App.css'
 type Aircraft = {
   id: number
   msn: string
-  aircraftType: string
+  model: string
   lessee: string
   scheduledRedeliveryDate: string
 }
@@ -43,7 +43,7 @@ export default function App() {
           {aircraft.map((a) => (
             <tr key={a.id}>
               <td>{a.msn}</td>
-              <td>{a.aircraftType}</td>
+              <td>{a.model}</td>
               <td>{a.lessee}</td>
               <td>{a.scheduledRedeliveryDate}</td>
             </tr>

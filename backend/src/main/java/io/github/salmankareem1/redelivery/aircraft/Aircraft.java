@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * An aircraft in the lessor's portfolio that will be redelivered.
@@ -24,12 +26,23 @@ public class Aircraft {
     @Column(nullable = false, unique = true)
     private String msn;
 
+    /** Aircraft model, e.g. A320-200. */
     @Column(nullable = false)
-    private String aircraftType;
+    private String model;
+
+    @Column(nullable = false)
+    private String manufacturer;
+
+    @Column(nullable = false)
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    private Integer yearOfManufacture;
 
     /** Fictional lessee name. */
     @Column(nullable = false)
     private String lessee;
+
+    @Column(nullable = false)
+    private LocalDate leaseStartDate;
 
     /** Contracted scheduled redelivery date (CSRD). */
     @Column(nullable = false)
@@ -39,16 +52,23 @@ public class Aircraft {
         // for JPA
     }
 
-    public Aircraft(String msn, String aircraftType, String lessee, LocalDate scheduledRedeliveryDate) {
+    public Aircraft(String msn, String model, String manufacturer, Integer yearOfManufacture,
+                    String lessee, LocalDate leaseStartDate, LocalDate scheduledRedeliveryDate) {
         this.msn = msn;
-        this.aircraftType = aircraftType;
+        this.model = model;
+        this.manufacturer = manufacturer;
+        this.yearOfManufacture = yearOfManufacture;
         this.lessee = lessee;
+        this.leaseStartDate = leaseStartDate;
         this.scheduledRedeliveryDate = scheduledRedeliveryDate;
     }
 
     public Long getId() { return id; }
     public String getMsn() { return msn; }
-    public String getAircraftType() { return aircraftType; }
+    public String getModel() { return model; }
+    public String getManufacturer() { return manufacturer; }
+    public Integer getYearOfManufacture() { return yearOfManufacture; }
     public String getLessee() { return lessee; }
+    public LocalDate getLeaseStartDate() { return leaseStartDate; }
     public LocalDate getScheduledRedeliveryDate() { return scheduledRedeliveryDate; }
 }

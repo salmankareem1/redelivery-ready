@@ -25,12 +25,15 @@ class AircraftControllerTest {
     @Test
     void listsAircraftSoonestRedeliveryFirst() throws Exception {
         when(repository.findAllByOrderByScheduledRedeliveryDateAsc()).thenReturn(List.of(
-                new Aircraft("9001", "A320-200", "Atlantic Example Air", LocalDate.of(2027, 6, 30)),
-                new Aircraft("9002", "A320-200", "Northwind Demo Airways", LocalDate.of(2027, 9, 15))));
+                new Aircraft("9001", "A320-200", "Airbus", 2013, "Atlantic Example Air",
+                        LocalDate.of(2015, 7, 1), LocalDate.of(2027, 6, 30)),
+                new Aircraft("9002", "A320-200", "Airbus", 2014, "Northwind Demo Airways",
+                        LocalDate.of(2015, 10, 1), LocalDate.of(2027, 9, 15))));
 
         mockMvc.perform(get("/api/aircraft"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].msn").value("9001"))
+                .andExpect(jsonPath("$[0].model").value("A320-200"))
                 .andExpect(jsonPath("$[1].msn").value("9002"));
     }
 }
