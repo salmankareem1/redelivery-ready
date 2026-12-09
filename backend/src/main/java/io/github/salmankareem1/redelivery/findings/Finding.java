@@ -111,11 +111,13 @@ public class Finding {
     }
 
     private void review(FindingStatus newStatus, String reviewedBy, String reviewerRole, String note) {
+        // Check everything before changing anything, so a rejected review leaves the finding untouched.
         if (status != FindingStatus.OPEN) {
             throw new IllegalStateException("Finding " + id + " was already reviewed: " + status);
         }
+        Objects.requireNonNull(reviewedBy, "reviewedBy");
         this.status = newStatus;
-        this.reviewedBy = Objects.requireNonNull(reviewedBy, "reviewedBy");
+        this.reviewedBy = reviewedBy;
         this.reviewerRole = reviewerRole;
         this.reviewNote = note;
         this.reviewedAt = Instant.now();
