@@ -2,7 +2,7 @@
 
 An open-source learning project: a tool that reads aircraft life-limited part (LLP) records, checks them against rules, and helps a lessor see which lease returns are at risk and what that could cost.
 
-> **Status:** Day 1 of a 30-day build. Skeleton only.
+> **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator and a first rules engine (Check stage) are in place. No document reading or UI beyond the aircraft list yet.
 > **Data:** everything in this repository is synthetic. No real lessor, lessee, aircraft or maintenance records are used.
 
 ## The problem
@@ -30,7 +30,7 @@ Java 21 · Spring Boot · PostgreSQL · Flyway · React · TypeScript · Vite ·
 Requirements: Java 21, Maven, Node 20+, Docker.
 
 ```bash
-# 1. Database
+# 1. Database (PostgreSQL on localhost:5433)
 docker compose up -d db
 
 # 2. Backend (http://localhost:8080)
@@ -45,11 +45,37 @@ npm run dev
 
 Or run the database and backend together with `docker compose up --build`.
 
+**Port 5433:** the database container is published on host port **5433**, not the usual 5432, so it doesn't clash with a PostgreSQL installed directly on your machine. The backend connects to `jdbc:postgresql://localhost:5433/redelivery` by default; override it with the `DB_URL` environment variable. Inside Docker Compose the backend still uses `db:5432`.
+
+### Tests
+
+```bash
+cd backend
+mvn test
+```
+
+Docker must be running: repository and rules-engine tests start a throwaway PostgreSQL with Testcontainers, apply the Flyway migrations and use the synthetic seed data.
+
+## What works so far
+
+- **Data model** (Flyway `V2__llp_model.sql`): aircraft, assets (engines, landing gear, APU), documents, LLP status sheets, LLP lines, life limits (cycles, hours, landings or calendar days; several per part) and findings. Seed data: 3 fictional aircraft, 6 fictional engines, a last accepted and a current sheet per engine, with 3 planted discrepancies.
+- **Remaining-life calculator:** remaining life per limit, the limiting limit, and whether the sheet's own "remaining" figure adds up.
+- **Rules engine:** compares each engine's current sheet with its last accepted sheet and saves findings for a human to review. Re-running never duplicates a finding.
+
+| Rule | Severity |
+|---|---|
+| Serial number changed for the same part number | WARNING (until supporting documents are linked) |
+| Stated remaining life doesn't add up | CRITICAL if overstated, WARNING if understated |
+| Part gained a different number of cycles than its engine | WARNING (may be legitimate) |
+| Cycles went down (engine CSN or a part's cycles used) | CRITICAL |
+| Part on the last accepted sheet is missing from the current sheet | WARNING |
+| Life limit reached | CRITICAL |
+
 ## Roadmap
 
 - [x] Week 0: project skeleton
-- [ ] Week 1: domain glossary, data model, synthetic data generator
-- [ ] Week 2: document reading (OCR + AI extraction) and rules engine
+- [ ] Week 1: domain glossary, data model, synthetic data generator (glossary, data model and seed data done)
+- [ ] Week 2: document reading (OCR + AI extraction) and rules engine (first six rules done)
 - [ ] Week 3: risk scoring, cost of delay, portfolio dashboard
 - [ ] Week 4: demo, write-up, results
 

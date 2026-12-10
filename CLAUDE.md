@@ -54,4 +54,15 @@ Scope is locked: **Airbus A320 family, life-limited parts only** (engines, landi
 
 ## Current status
 
-Day 1: skeleton in place (Spring Boot + PostgreSQL + React, `/api/aircraft` endpoint, 3 synthetic aircraft). Next: Day 2 glossary and data model.
+Day 3 (2026-12-10):
+
+- **Done:**
+  - Skeleton: Spring Boot + PostgreSQL + React, `/api/aircraft` endpoint.
+  - Glossary and open questions in `docs/`; research notes with sources in `docs/data-model-research.md`.
+  - `V2__llp_model.sql`: asset, document, llp_status_sheet, llp_record, llp_limit, finding, plus fictional seed data (3 aircraft, 6 engines, 3 planted discrepancies D1-D3).
+  - JPA entities and repositories; repository tests on Testcontainers.
+  - `parts.RemainingLifeCalculator`.
+  - `rules` package: `RulesEngine` with six rules (serial changed, remaining mismatch, cycles gain mismatch, cycles decreased, part missing, life limit reached). The seed data gives exactly the three planted findings.
+- **Local setup:** the Docker database is on host port **5433** (a native PostgreSQL holds 5432). `mvn test` needs Docker running.
+- **Open:** IATA-dependent questions in `docs/questions.md` are for Salman to answer by reading the guidance directly, outside any AI tool; never read IATA documents with AI.
+- **Next candidates:** more rules (new part number, life limit changed, cannot calculate), an API for findings, then document reading.

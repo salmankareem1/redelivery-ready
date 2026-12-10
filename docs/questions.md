@@ -29,6 +29,35 @@ Questions to answer through practitioner conversations and further reading. Upda
 14. Would a risk ranking across the portfolio be useful, or does each aircraft get reviewed regardless?
 15. What should the tool never do on its own, and always leave to a human?
 
+## To check against the IATA guidance (my own reading, not AI)
+
+IATA's terms forbid using its publications with AI tools, so these are answered by reading the guidance directly. Each one is an assumption the code currently makes; the claim numbers refer to `docs/data-model-research.md`. When answered, fill in the answer, the document and section, and the date, then tell Claude what to change.
+
+16. **Status sheet header (claim 2):** does a status sheet normally state the engine's own TSN and CSN, and the thrust rating, in its header? The cycle rules need the engine CSN on both sheets and skip the check when it is missing.
+    - Answer:
+    - Source (document, section):
+    - Date:
+17. **Cycle gain (claim 6):** if an engine gained N cycles, should every LLP that stayed fitted have gained exactly N? Are partial cycles or per-part cycle factors used on A320-family engines, and how do they appear on a status sheet? The cycles gain mismatch rule is a WARNING with no tolerance until this is answered.
+    - Answer:
+    - Source:
+    - Date:
+18. **Last accepted status (claim 11):** can a lessor's last accepted status exist without a source document (entered by hand from earlier records)? The data model allows it.
+    - Answer:
+    - Source:
+    - Date:
+19. **Calendar limits:** when counting calendar life, does the start day count? The calculator allows a difference of 1 day between the stated and calculated remaining days.
+    - Answer:
+    - Source:
+    - Date:
+20. **Serial changes:** which documents must support a part replacement (removal and installation records, the new part's back-to-birth history, release certificate) before a serial-number change can be accepted? This decides when the serial changed finding can be resolved, and whether an unsupported change should become CRITICAL.
+    - Answer:
+    - Source:
+    - Date:
+21. **Life limit changes (claim 8):** how does the guidance expect a changed life limit (e.g. an OEM extension) to be shown and supported between two status sheets? Needed before building a "life limit changed" rule.
+    - Answer:
+    - Source:
+    - Date:
+
 ## Still unclear from my reading
 
 - (add points from the IATA guidance that didn't make sense)
