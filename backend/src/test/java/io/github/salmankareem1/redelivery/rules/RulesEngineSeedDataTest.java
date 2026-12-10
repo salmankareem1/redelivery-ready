@@ -1,0 +1,116 @@
+package io.github.salmankareem1.redelivery.rules;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+import io.github.salmankareem1.redelivery.RepositoryTest;
+import io.github.salmankareem1.redelivery.findings.Finding;
+import io.github.salmankareem1.redelivery.findings.FindingRepository;
+import io.github.salmankareem1.redelivery.findings.FindingStatus;
+import io.github.salmankareem1.redelivery.findings.Severity;
+import io.github.salmankareem1.redelivery.parts.Asset;
+import io.github.salmankareem1.redelivery.parts.AssetRepository;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
+
+/**
+ * Runs every rule over the six seed engines. Exactly the three planted discrepancies must be found,
+ * and running again must find nothing new.
+ */
+@RepositoryTest
+@Import(RulesEngineSeedDataTest.RulesBeans.class)
+class RulesEngineSeedDataTest {
+
+    /** Picks up the engine, loader and every rule, so a new rule is automatically part of this test. */
+    @TestConfiguration
+    @ComponentScan(basePackageClasses = RulesEngine.class)
+    static class RulesBeans {
+    }
+
+    @Autowired private RulesEngine engine;
+    @Autowired private AssetRepository assetRepository;
+    @Autowired private FindingRepository findingRepository;
+    @Autowired private TestEntityManager em;
+
+    @Test
+    void findsExactlyThePlantedDiscrepancies() {
+        List<RunSummary> runs = runAll();
+        em.flush();
+        em.clear();
+
+        assertThat(runs).allSatisfy(r -> assertThat(r.note()).isNull());
+        assertThat(runs).extracting(RunSummary::created).containsOnly(0, 1).contains(1);
+
+        List<Finding> found = findingRepository.findAll();
+        assertThat(found)
+                .extracting(f -> f.getAsset().getSerialNumber(), Finding::getRuleCode, Finding::getSeverity,
+                        f -> partOf(f))
+                .containsExactlyInAnyOrder(
+                        tuple("ESN-DEMO-001", LlpSerialChangedRule.CODE, Severity.WARNING, "DEMO-HPT-D1"),
+                        tuple("ESN-DEMO-004", LlpRemainingMismatchRule.CODE, Severity.CRITICAL, "DEMO-LPT-D1"),
+                        tuple("ESN-DEMO-005", LlpCyclesGainMismatchRule.CODE, Severity.WARNING, "DEMO-HPC-S12"));
+        assertThat(found).allSatisfy(f -> {
+            assertThat(f.getStatus()).isEqualTo(FindingStatus.OPEN);
+            assertThat(f.getFingerprint()).hasSize(64);
+            assertThat(f.getAircraft()).isNotNull();
+        });
+
+        Finding d2 = found.stream().filter(f -> f.getRuleCode().equals(LlpRemainingMismatchRule.CODE)).findFirst().orElseThrow();
+        assertThat(d2.getEvidence())
+                .containsEntry("remainingStated", 12020)
+                .containsEntry("remainingCalculated", 11020)
+                .containsEntry("direction", "OVERSTATED");
+        Finding d3 = found.stream().filter(f -> f.getRuleCode().equals(LlpCyclesGainMismatchRule.CODE)).findFirst().orElseThrow();
+        assertThat(d3.getEvidence())
+                .containsEntry("engineCyclesGained", 1250)
+                .containsEntry("partCyclesGained", 950);
+    }
+
+    @Test
+    void runningAgainFindsNothingNew() {
+        runAll();
+        em.flush();
+
+        List<RunSummary> second = runAll();
+
+        assertThat(second).extracting(RunSummary::created).containsOnly(0);
+        assertThat(second.stream().mapToInt(RunSummary::alreadyKnown).sum()).isEqualTo(3);
+        assertThat(findingRepository.count()).isEqualTo(3);
+    }
+
+    @Test
+    void aDismissedFindingIsNotRaisedAgain() {
+        runAll();
+        Finding d1 = findingRepository.findAll().stream()
+                .filter(f -> f.getRuleCode().equals(LlpSerialChangedRule.CODE)).findFirst().orElseThrow();
+        d1.dismiss("test.reviewer", "TECHNICAL_REPRESENTATIVE", "Replacement documented");
+        em.flush();
+
+        runAll();
+
+        assertThat(findingRepository.count()).isEqualTo(3);
+        assertThat(findingRepository.findById(d1.getId()).orElseThrow().getStatus()).isEqualTo(FindingStatus.DISMISSED);
+    }
+
+    @Test
+    void anAssetWithoutSheetsIsReportedNotSkippedSilently() {
+        RunSummary summary = engine.run(-1L);
+
+        assertThat(summary.created()).isZero();
+        assertThat(summary.note()).contains("No CURRENT status sheet");
+    }
+
+    private List<RunSummary> runAll() {
+        return assetRepository.findAll().stream().map(Asset::getId).map(engine::run).toList();
+    }
+
+    private static String partOf(Finding f) {
+        return f.getCurrentLlpRecord() != null ? f.getCurrentLlpRecord().getPartNumber()
+                : f.getAcceptedLlpRecord().getPartNumber();
+    }
+}
