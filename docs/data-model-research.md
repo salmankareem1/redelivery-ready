@@ -47,10 +47,14 @@ The count differs by source and date (18 vs 19), and some -5B variants have extr
 *Model impact:* never hard-code a parts list. "Missing part" rules compare against the **last accepted sheet**, not a fixed catalogue.
 
 ### 6. If the engine gained N cycles, every LLP that stayed installed gained N: **Unverified, with known exceptions**
+> **Update 2026-12-30:** answered in `docs/questions.md` Q17 from non-IATA public sources: yes for **raw CSN**, with zero tolerance (whole engine flight cycles, no public partial-cycle method). Remaining life is a separate matter (thrust-rating pro-rating, see claim 7). Pending the owner's IATA check.
+
 OEMs distinguish full and partial cycles, and some tracking systems convert them using per-part factors [S7][S8]. Those are secondary sources (a patent and a forum post), not OEM manuals. The rule is plausible but **not safe to enforce strictly**.
 *Model impact:* none to the schema. The rules engine must treat a mismatch as a **finding for human review**, with a tolerance, never as an error. Source this rule properly before building it.
 
 ### 7. Life limits depend on the engine's thrust rating: **Corrected**
+> **Update 2026-12-30 (supersedes the "no source" statement below):** for the A320 family this depends on the engine. The LEAP-1A and PW1100G-JM have thrust-dependent LLP limits, and some CFM56-5B part numbers do too (e.g. a -5B3 LPT stage 3 disk); current V2500-A5 part numbers are uniform. Parts with a mixed-rating history are pro-rated (EASA AD 2014-0130 for the CFM56-5B, using the ESM procedure), so **limit − used = remaining does not always hold**. See `docs/questions.md` Q17. Pending the owner's IATA check.
+
 For the CFM56-5B, the life limit depends on the **part number installed**. Each LLP position can have up to 13 part numbers with different lives [S5]. Thrust rating mainly affects wear and EGT margin, and the -5B variants share hardware: the rating is changed in the engine control software, and engines are re-rated during their life [S5][S6]. No source read for this note says thrust rating changes an LLP's life limit.
 *Model impact:*
 - `life_limit` stays per `llp_record`, as stated on the sheet. Don't derive it from the engine.
