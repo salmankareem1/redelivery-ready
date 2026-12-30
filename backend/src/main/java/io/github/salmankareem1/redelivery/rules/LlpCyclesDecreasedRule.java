@@ -67,8 +67,8 @@ public class LlpCyclesDecreasedRule implements Rule {
                 hits.add(new RuleHit(
                         Severity.CRITICAL,
                         "Part " + pair.current().getPartNumber() + " s/n " + pair.current().getSerialNumber()
-                                + " cycles used went down from " + a.get().getUsedValue().toPlainString()
-                                + " to " + c.get().getUsedValue().toPlainString() + ".",
+                                + " cycles used went down from " + Evidence.num(a.get().getUsedValue())
+                                + " to " + Evidence.num(c.get().getUsedValue()) + ".",
                         Evidence.create()
                                 .line("current", pair.current())
                                 .line("accepted", pair.accepted())

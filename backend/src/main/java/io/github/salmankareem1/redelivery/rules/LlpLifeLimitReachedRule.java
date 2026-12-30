@@ -40,9 +40,9 @@ public class LlpLifeLimitReachedRule implements Rule {
                 hits.add(new RuleHit(
                         Severity.CRITICAL,
                         "Part " + line.getPartNumber() + " s/n " + line.getSerialNumber() + " has reached its "
-                                + unit + " limit: used " + r.used().toPlainString() + " of "
-                                + r.limit().getLimitValue().toPlainString() + " (remaining "
-                                + r.remaining().toPlainString() + ").",
+                                + unit + " limit: used " + Evidence.num(r.used()) + " of "
+                                + Evidence.num(r.limit().getLimitValue()) + " (remaining "
+                                + Evidence.num(r.remaining()) + ").",
                         Evidence.create()
                                 .line("current", line)
                                 .put("limitUnit", r.limit().getLimitUnit())

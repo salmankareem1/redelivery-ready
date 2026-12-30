@@ -46,6 +46,11 @@ final class Evidence {
                 .put(prefix + "SourceLine", line.getSourceLine());
     }
 
+    /** A number for a message: 12020.00 -> "12020", 1234.50 -> "1234.5". */
+    static String num(BigDecimal value) {
+        return value == null ? "?" : value.stripTrailingZeros().toPlainString();
+    }
+
     Map<String, Object> toMap() {
         return values;
     }

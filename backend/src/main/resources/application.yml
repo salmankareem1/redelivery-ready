@@ -11,6 +11,9 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  mvc:
+    problemdetails:
+      enabled: true   # errors as RFC 9457 JSON with a readable "detail" (e.g. "No aircraft with MSN 1234")
 
 server:
   port: 8080

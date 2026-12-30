@@ -55,8 +55,8 @@ public class LlpCyclesGainMismatchRule implements Rule {
             hits.add(new RuleHit(
                     Severity.WARNING,
                     "Part " + pair.current().getPartNumber() + " s/n " + pair.current().getSerialNumber()
-                            + " gained " + partGain.toPlainString() + " cycles between the sheets, but the engine gained "
-                            + engineGain.toPlainString() + ". This may be legitimate (e.g. partial-cycle counting);"
+                            + " gained " + Evidence.num(partGain) + " cycles between the sheets, but the engine gained "
+                            + Evidence.num(engineGain) + ". This may be legitimate (e.g. partial-cycle counting);"
                             + " check the engine's cycle records.",
                     Evidence.create()
                             .line("current", pair.current())

@@ -35,6 +35,17 @@ class LlpRemainingMismatchRuleTest {
     }
 
     @Test
+    void messageShowsNumbersAsPeopleWriteThem() {
+        // The database returns NUMERIC(12,2), e.g. 12020.00; the message should say 12020.
+        Fixture f = new Fixture();
+        f.current("DEMO-LPT-D1", "SN-1", "25000.00", "13980.00", "12020.00");
+
+        assertThat(rule.evaluate(f.compare())).singleElement().satisfies(hit -> assertThat(hit.message())
+                .contains("states 12020 cycles remaining", "limit 25000 minus used 13980 is 11020")
+                .doesNotContain(".00"));
+    }
+
+    @Test
     void understatedRemainingIsAWarning() {
         Fixture f = new Fixture();
         f.current("DEMO-LPT-D1", "SN-1", "25000", "13980", "10020");

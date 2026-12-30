@@ -71,6 +71,19 @@ Docker must be running: repository and rules-engine tests start a throwaway Post
 | Part on the last accepted sheet is missing from the current sheet | WARNING |
 | Life limit reached | CRITICAL |
 
+- **Findings API:**
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/aircraft/{msn}/rules/run` | Runs the rules on every engine fitted to the aircraft. Safe to repeat: known findings are not saved again. |
+| `GET /api/aircraft/{msn}/findings?status=OPEN` | The aircraft's findings, most severe first. `status` is optional (`OPEN`, `CONFIRMED`, `DISMISSED`). |
+| `POST /api/findings/{id}/confirm` | A reviewer agrees the finding is real. Body: `{"reviewedBy": "...", "reviewerRole": "...", "note": "..."}` |
+| `POST /api/findings/{id}/dismiss` | A reviewer decides it isn't a real discrepancy. Same body. |
+
+A decision is final: reviewing a finding twice returns `409 Conflict`. There is no endpoint to edit or delete a finding. Errors come back as JSON with a readable `detail`.
+
+> **No sign-in yet.** The reviewer's name is typed into the request and is not checked. Before this is used by anyone else, it must come from a signed-in user.
+
 ## Roadmap
 
 - [x] Week 0: project skeleton

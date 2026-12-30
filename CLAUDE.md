@@ -63,6 +63,7 @@ Day 3 (2026-12-10):
   - JPA entities and repositories; repository tests on Testcontainers.
   - `parts.RemainingLifeCalculator`.
   - `rules` package: `RulesEngine` with six rules (serial changed, remaining mismatch, cycles gain mismatch, cycles decreased, part missing, life limit reached). The seed data gives exactly the three planted findings.
+  - Findings API: run the rules per aircraft, list findings, confirm or dismiss (row-locked, decisions final). No sign-in yet: the reviewer name is typed in.
 - **Local setup:** the Docker database is on host port **5433** (a native PostgreSQL holds 5432). `mvn test` needs Docker running.
 - **Open:** IATA-dependent questions in `docs/questions.md` are for Salman to answer by reading the guidance directly, outside any AI tool; never read IATA documents with AI.
-- **Next candidates:** more rules (new part number, life limit changed, cannot calculate), an API for findings, then document reading.
+- **Next candidates:** a findings page in the frontend, more rules (new part number, life limit changed, cannot calculate), then document reading.

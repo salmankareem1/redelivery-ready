@@ -41,9 +41,9 @@ public class LlpRemainingMismatchRule implements Rule {
                 hits.add(new RuleHit(
                         overstated ? Severity.CRITICAL : Severity.WARNING,
                         "Part " + line.getPartNumber() + " s/n " + line.getSerialNumber() + ": the sheet states "
-                                + r.limit().getRemainingStated().toPlainString() + " " + unit + " remaining, but limit "
-                                + r.limit().getLimitValue().toPlainString() + " minus used " + r.used().toPlainString()
-                                + " is " + r.remaining().toPlainString() + ". Remaining life is "
+                                + Evidence.num(r.limit().getRemainingStated()) + " " + unit + " remaining, but limit "
+                                + Evidence.num(r.limit().getLimitValue()) + " minus used " + Evidence.num(r.used())
+                                + " is " + Evidence.num(r.remaining()) + ". Remaining life is "
                                 + (overstated ? "overstated." : "understated."),
                         Evidence.create()
                                 .line("current", line)
