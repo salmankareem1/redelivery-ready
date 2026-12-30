@@ -5,19 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.github.salmankareem1.redelivery.RepositoryTest;
 import io.github.salmankareem1.redelivery.documents.synthetic.ExpectedSheet.Line;
 import io.github.salmankareem1.redelivery.documents.synthetic.SyntheticDocumentGenerator.Generated;
-import io.github.salmankareem1.redelivery.parts.LlpLimit;
 import io.github.salmankareem1.redelivery.parts.LlpLimitRepository;
-import io.github.salmankareem1.redelivery.parts.LlpRecord;
 import io.github.salmankareem1.redelivery.parts.LlpRecordRepository;
-import io.github.salmankareem1.redelivery.parts.LlpStatusSheet;
 import io.github.salmankareem1.redelivery.parts.LlpStatusSheetRepository;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
-import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -44,20 +38,7 @@ class SyntheticDocumentsTest {
 
     @BeforeEach
     void generate() throws IOException {
-        List<LlpStatusSheet> sheets = sheetRepository.findAll().stream()
-                .sorted(Comparator.comparing((LlpStatusSheet s) -> s.getAsset().getSerialNumber())
-                        .thenComparing(s -> s.getSheetKind().name()))
-                .toList();
-        Map<LlpStatusSheet, List<LlpRecord>> lines = new LinkedHashMap<>();
-        Map<LlpRecord, List<LlpLimit>> limits = new IdentityHashMap<>();
-        for (LlpStatusSheet sheet : sheets) {
-            List<LlpRecord> records = recordRepository.findByStatusSheetIdOrderByIdAsc(sheet.getId());
-            lines.put(sheet, records);
-            for (LlpRecord r : records) {
-                limits.put(r, limitRepository.findByLlpRecordId(r.getId()));
-            }
-        }
-        documents = SyntheticDocumentGenerator.generate(sheets, lines, limits);
+        documents = SyntheticDocuments.fromSeed(sheetRepository, recordRepository, limitRepository);
     }
 
     @Test
