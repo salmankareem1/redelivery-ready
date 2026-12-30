@@ -1,6 +1,11 @@
 package io.github.salmankareem1.redelivery.documents.evaluation;
 
+import java.util.Set;
+import java.util.HashSet;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import io.github.salmankareem1.redelivery.documents.reading.ExtractionValidator;
+import io.github.salmankareem1.redelivery.documents.reading.PriorSheet;
 import io.github.salmankareem1.redelivery.documents.reading.ValidatedSheet;
 import io.github.salmankareem1.redelivery.documents.synthetic.ExpectedSheet;
 import java.math.BigDecimal;
@@ -53,7 +58,12 @@ public class ReadingScorer {
     }
 
     public DocumentScore score(ExpectedSheet expected, String rawOutput) {
-        ValidatedSheet read = validator.validate(rawOutput, expected.header().engineSerialNumber());
+        return score(expected, rawOutput, List.of());
+    }
+
+    /** As the app validates: against the engine's sheets a person has already accepted. */
+    public DocumentScore score(ExpectedSheet expected, String rawOutput, List<PriorSheet> acceptedSheets) {
+        ValidatedSheet read = validator.validate(rawOutput, expected.header().engineSerialNumber(), acceptedSheets);
         String doc = expected.document();
         String format = expected.format();
         List<Field> fields = new ArrayList<>();
@@ -77,6 +87,7 @@ public class ReadingScorer {
         fields.add(header(doc, format, "thrustRating", blankToNull(h.thrustRating()), read.thrustRating(), allLinesFlagged));
 
         Map<ExpectedSheet.Line, ValidatedSheet.Line> matches = match(expected.lines(), read.lines());
+        Set<Integer> flaggedEvenIfPerfect = flaggedOnAPerfectReading(expected, acceptedSheets);
         int falseAlarms = 0;
         List<Integer> missedReview = new ArrayList<>();
         for (ExpectedSheet.Line e : expected.lines()) {
@@ -98,7 +109,10 @@ public class ReadingScorer {
             if (e.expectReview() && !flagged) {
                 missedReview.add(e.row());
             }
-            if (flagged && !e.expectReview() && lineScores.stream().allMatch(f -> f.outcome() == Outcome.CORRECT)) {
+            // A line even a perfect reading gets flagged on shows the sheet's own error to a person (planted D2,
+            // D3): that is the point, not a false alarm.
+            if (flagged && !e.expectReview() && !flaggedEvenIfPerfect.contains(e.row())
+                    && lineScores.stream().allMatch(f -> f.outcome() == Outcome.CORRECT)) {
                 falseAlarms++;
             }
         }
@@ -200,6 +214,20 @@ public class ReadingScorer {
             }
         }
         return out;
+    }
+
+    /** Rows the validator flags when every value was read exactly right. */
+    private Set<Integer> flaggedOnAPerfectReading(ExpectedSheet expected, List<PriorSheet> acceptedSheets) {
+        String perfect;
+        try {
+            perfect = new ObjectMapper().writeValueAsString(MisreadInjection.perfectReading(expected));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+        ValidatedSheet v = validator.validate(perfect, expected.header().engineSerialNumber(), acceptedSheets);
+        Set<Integer> rows = new HashSet<>();
+        v.lines().stream().filter(l -> !l.valid()).forEach(l -> rows.add(l.row()));
+        return rows;
     }
 
     private static List<Integer> reviewRows(ExpectedSheet expected) {

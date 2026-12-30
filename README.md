@@ -73,6 +73,24 @@ Frontend tests use Vitest and React Testing Library with a fake API, so no backe
 
 The only run so far, [`proxy-2026-12-30`](docs/evaluation/proxy-2026-12-30.md), is a **free stand-in, not a measurement of the app**. Claude read each document in a Claude Code session and wrote the answers by hand, without the app's API call, schema or effort setting. That session also built the documents, so it wasn't an independent reader. Result: 2600 of 2600 fields correct, 0 silent errors, all 3 hand corrections flagged, and 1 cautious flag on a value that was actually right. The real measurement (the app's `ClaudeSheetReader` through the API) is postponed because it costs money.
 
+### The safety net under the AI
+
+The AI's own confidence can't reveal a *confident* misread, so the validator runs independent checks before anything is stored. A failed check never changes a value: it marks the line for a person to check against the document.
+
+- **Within the sheet:**
+  - the figures must add up (limit − used = remaining);
+  - cycles, landings and days must be whole numbers;
+  - a look-alike character where every similar serial or part number on the sheet has the other kind (O among 0s, 5 among Ss).
+- **Against the engine's last accepted sheet:**
+  - serial or part numbers that differ only by look-alikes (O/0, I/1, S/5, B/8);
+  - a serial that belongs to another part (rows read out of line);
+  - parts that weren't read;
+  - cycles that went down;
+  - a part whose cycle gain differs from the engine's;
+  - an engine CSN that no part's gain agrees with.
+
+[`misread-injection.md`](docs/evaluation/misread-injection.md) measures this for free: it plants realistic misreads into correct readings, one at a time and always at confidence 0.98, and counts what gets through. With an accepted sheet to compare with, **735 of 739** are caught; the 4 left are on a newly fitted part with no earlier figures. Without one (an engine's first sheet), 1110 of 1514 are caught; the report lists what can't be caught without a reference. The validator before these checks caught **0** of them. These misreads are planted by code, so this measures the safety net, not the reader.
+
 ## What works so far
 
 - **Data model** (Flyway `V2__llp_model.sql`): aircraft, assets (engines, landing gear, APU), documents, LLP status sheets, LLP lines, life limits (cycles, hours, landings or calendar days; several per part) and findings. Seed data: 3 fictional aircraft, 6 fictional engines, a last accepted and a current sheet per engine, with 3 planted discrepancies.

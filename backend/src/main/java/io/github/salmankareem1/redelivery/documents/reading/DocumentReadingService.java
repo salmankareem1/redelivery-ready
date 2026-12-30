@@ -10,13 +10,19 @@ import io.github.salmankareem1.redelivery.documents.Extraction;
 import io.github.salmankareem1.redelivery.documents.ExtractionRepository;
 import io.github.salmankareem1.redelivery.documents.ExtractionStatus;
 import io.github.salmankareem1.redelivery.documents.ReadingStatus;
+import io.github.salmankareem1.redelivery.parts.LimitUnit;
 import io.github.salmankareem1.redelivery.parts.LlpLimit;
 import io.github.salmankareem1.redelivery.parts.LlpLimitRepository;
 import io.github.salmankareem1.redelivery.parts.LlpRecord;
 import io.github.salmankareem1.redelivery.parts.LlpRecordRepository;
 import io.github.salmankareem1.redelivery.parts.LlpStatusSheet;
 import io.github.salmankareem1.redelivery.parts.LlpStatusSheetRepository;
+import io.github.salmankareem1.redelivery.parts.SheetReviewStatus;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -139,7 +145,8 @@ public class DocumentReadingService {
                 Extraction extraction = extractions.findById(extractionId).orElseThrow();
                 extraction.succeeded(result.rawOutput(), result.stopReason(), result.inputTokens(),
                         result.outputTokens());
-                ValidatedSheet validated = validator.validate(result.rawOutput(), input.assetSerial());
+                ValidatedSheet validated = validator.validate(result.rawOutput(), input.assetSerial(),
+                        acceptedSheets(doc.getAsset().getId()));
                 if (!validated.usable()) {
                     doc.markFailed(validated.documentProblem());
                     return;
@@ -152,6 +159,30 @@ public class DocumentReadingService {
             fail(documentId, extractionId, "Reading failed unexpectedly (" + e.getClass().getSimpleName()
                     + "); see the server log", null);
         }
+    }
+
+    /** The engine's sheets a person has accepted, for the validator's cross-checks. */
+    private List<PriorSheet> acceptedSheets(Long assetId) {
+        List<PriorSheet> out = new ArrayList<>();
+        for (LlpStatusSheet sheet : sheets.findByAssetIdOrderByAsOfDateAsc(assetId)) {
+            if (sheet.getReviewStatus() != SheetReviewStatus.ACCEPTED) {
+                continue;
+            }
+            List<LlpRecord> lines = records.findByStatusSheetIdOrderByIdAsc(sheet.getId());
+            Map<Long, BigDecimal> cyclesUsed = new HashMap<>();
+            if (!lines.isEmpty()) {
+                for (LlpLimit limit : limits.findByLlpRecordIdIn(lines.stream().map(LlpRecord::getId).toList())) {
+                    if (limit.getLimitUnit() == LimitUnit.CYCLES && limit.getUsedValue() != null) {
+                        cyclesUsed.putIfAbsent(limit.getLlpRecord().getId(), limit.getUsedValue());
+                    }
+                }
+            }
+            out.add(new PriorSheet(sheet.getAsOfDate(), sheet.getAssetCsn(), lines.stream()
+                    .filter(r -> r.getPartNumber() != null && r.getSerialNumber() != null)
+                    .map(r -> new PriorSheet.Part(r.getPartNumber(), r.getSerialNumber(), cyclesUsed.get(r.getId())))
+                    .toList()));
+        }
+        return out;
     }
 
     private void store(Document doc, Extraction extraction, ValidatedSheet v) {

@@ -9,6 +9,7 @@ import io.github.salmankareem1.redelivery.documents.evaluation.EvaluationReport.
 import io.github.salmankareem1.redelivery.documents.evaluation.ReadingScorer.DocumentScore;
 import io.github.salmankareem1.redelivery.documents.reading.ExtractionValidator;
 import io.github.salmankareem1.redelivery.documents.synthetic.SyntheticDocumentGenerator.Generated;
+import io.github.salmankareem1.redelivery.documents.synthetic.ExpectedSheet;
 import io.github.salmankareem1.redelivery.documents.synthetic.SyntheticDocuments;
 import io.github.salmankareem1.redelivery.parts.LlpLimitRepository;
 import io.github.salmankareem1.redelivery.parts.LlpRecordRepository;
@@ -51,10 +52,13 @@ class ReadingEvaluationTest {
         ReadingScorer scorer = new ReadingScorer(new ExtractionValidator(new BigDecimal("0.90")));
         List<DocumentScore> scores = new ArrayList<>();
         List<String> notRead = new ArrayList<>();
-        for (Generated g : SyntheticDocuments.fromSeed(sheetRepository, recordRepository, limitRepository)) {
+        List<Generated> documents = SyntheticDocuments.fromSeed(sheetRepository, recordRepository, limitRepository);
+        List<ExpectedSheet> answers = documents.stream().map(Generated::expected).toList();
+        for (Generated g : documents) {
             Path answer = dir.resolve(g.fileName() + ".answer.json");
             if (Files.exists(answer)) {
-                scores.add(scorer.score(g.expected(), Files.readString(answer, StandardCharsets.UTF_8)));
+                scores.add(scorer.score(g.expected(), Files.readString(answer, StandardCharsets.UTF_8),
+                        AcceptedSheets.forDocument(g.expected(), answers)));
             } else {
                 notRead.add(g.fileName());
             }

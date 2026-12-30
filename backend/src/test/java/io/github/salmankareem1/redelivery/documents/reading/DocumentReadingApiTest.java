@@ -22,6 +22,7 @@ import io.github.salmankareem1.redelivery.documents.ExtractionRepository;
 import io.github.salmankareem1.redelivery.documents.ExtractionStatus;
 import io.github.salmankareem1.redelivery.documents.ReadingStatus;
 import io.github.salmankareem1.redelivery.documents.reading.ExtractedSheet.Header;
+import io.github.salmankareem1.redelivery.documents.reading.ExtractedSheet.Line;
 import io.github.salmankareem1.redelivery.findings.FindingRepository;
 import io.github.salmankareem1.redelivery.parts.LlpLimitRepository;
 import io.github.salmankareem1.redelivery.parts.LlpRecord;
@@ -182,6 +183,26 @@ class DocumentReadingApiTest {
                 ValidationStatus.NEEDS_REVIEW, ValidationStatus.VALID, ValidationStatus.NEEDS_REVIEW, ValidationStatus.VALID);
         assertThat(lines.get(1).getValidationNote()).isEqualTo("Reader's note: Remaining 14620 struck through, 12350 written by hand");
         assertThat(lines.get(3).getValidationNote()).isEqualTo("Reader's confidence 0.55 is below 0.90");
+    }
+
+    @Test
+    void aConfidentMisreadIsCaughtAgainstTheAcceptedSeedSheet() throws Exception {
+        // The reader is sure (0.98) but read O for 0. Only the comparison with the accepted sheet catches it.
+        long id = upload();
+        reader.answer(json(withLine(esn001Current(), 1, l -> new Line(l.page(), l.row(), l.partNumber(),
+                "SN-DEMO-0O1-1", l.description(), l.module(), l.limits(), l.confidence(), l.note()))));
+
+        mockMvc.perform(post("/api/documents/{id}/read", id)).andExpect(status().isAccepted());
+
+        List<LlpRecord> lines = recordRepository.findByStatusSheetIdOrderByIdAsc(readSheet().getId());
+        assertThat(lines).extracting(LlpRecord::getValidationStatus).containsExactly(ValidationStatus.NEEDS_REVIEW,
+                ValidationStatus.VALID, ValidationStatus.VALID, ValidationStatus.VALID, ValidationStatus.VALID);
+        // Two independent checks catch it: the accepted sheet, and the other serials on the same sheet
+        assertThat(lines.get(0).getValidationNote()).isEqualTo("Serial SN-DEMO-0O1-1 differs from SN-DEMO-001-1 on "
+                + "the accepted sheet of 2025-06-30 only by look-alike characters (O/0): likely misread; Serial "
+                + "SN-DEMO-0O1-1 has a letter 'O' at position 10 where the other lines have a digit: possible "
+                + "look-alike misread");
+        assertThat(lines.get(0).getSerialNumber()).isEqualTo("SN-DEMO-0O1-1");   // stored as read, never corrected
     }
 
     @Test

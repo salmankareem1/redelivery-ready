@@ -108,8 +108,14 @@ class ReadingScorerTest {
         lines.set(0, line(1, "DEMO-FAN-D1", "SN-DEMO-001-1", "15650.00", 0.98, ""));
         assertThat(field(score(reading(lines)), 1, "CYCLES.used").outcome()).isEqualTo(Outcome.CORRECT);
 
-        lines.set(0, line(1, "DEMO-FAN-D1", "SN-DEMO-001-1", "15651", 0.98, ""));
+        // 15651 with remaining 14349 still adds up, so nothing flags it: a silent error
+        lines.set(0, new ExtractedSheet.Line(1, 1, "DEMO-FAN-D1", "SN-DEMO-001-1", "Fan disk", "FAN/LPC",
+                List.of(new ExtractedSheet.Limit("CYCLES", "30000", "15651", "14349", "")), 0.98, ""));
         assertThat(field(score(reading(lines)), 1, "CYCLES.used").outcome()).isEqualTo(Outcome.SILENT);
+
+        // 15651 with remaining 14350 doesn't add up: the validator flags the line, so it's caught
+        lines.set(0, line(1, "DEMO-FAN-D1", "SN-DEMO-001-1", "15651", 0.98, ""));
+        assertThat(field(score(reading(lines)), 1, "CYCLES.used").outcome()).isEqualTo(Outcome.CAUGHT);
     }
 
     @Test
@@ -157,7 +163,8 @@ class ReadingScorerTest {
     @Test
     void anInventedLineIsAnError() {
         List<ExtractedSheet.Line> lines = perfectLines();
-        lines.add(line(3, "DEMO-XYZ", "SN-NOWHERE", "1", 0.99, ""));
+        lines.add(new ExtractedSheet.Line(1, 3, "DEMO-XYZ", "SN-NOWHERE", "Invented", "HPT",
+                List.of(new ExtractedSheet.Limit("CYCLES", "20000", "1", "19999", "")), 0.99, ""));
 
         Field extra = score(reading(lines)).fields().stream().filter(f -> f.field().equals("extraLine")).findFirst().orElseThrow();
 

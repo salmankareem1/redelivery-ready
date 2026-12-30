@@ -55,13 +55,60 @@ class ExtractionValidatorTest {
     }
 
     @Test
-    void aWrongRemainingFigureIsStoredAsStatedNotFlaggedHere() {
-        // Arithmetic is the rules engine's job on accepted sheets; the reader's job is to copy faithfully.
+    void figuresThatDontAddUpAreFlaggedButKeptAsStated() {
+        // A misread digit usually breaks limit - used = remaining. The value is never corrected: if the sheet
+        // itself is wrong (planted D2), the person accepts it as printed and the rules engine raises the finding.
         ValidatedSheet v = validate(withLine(esn001Current(), 4, l -> limits(l,
                 List.of(new Limit("CYCLES", "25000", "15650", "12020", "")))));
 
-        assertThat(v.lines().get(3).problems()).isEmpty();
+        assertThat(v.lines().get(3).problems()).containsExactly("Cycles figures don't add up: limit 25000 - used "
+                + "15650 = 9350, but remaining reads 12020. Check the reading; if the sheet itself is wrong, accept "
+                + "it as printed and the rules will flag it");
         assertThat(v.lines().get(3).limits().get(0).remaining()).isEqualByComparingTo("12020");
+    }
+
+    @Test
+    void calendarDaysMayBeOneDayOutButNotTwo() {
+        ValidatedSheet oneOut = validate(withLine(esn001Current(), 1, l -> limits(l, List.of(
+                new Limit("CYCLES", "30000", "15650", "14350", ""),
+                new Limit("CALENDAR_DAYS", "7300", "3000", "4299", "2018-08-01")))));
+        ValidatedSheet twoOut = validate(withLine(esn001Current(), 1, l -> limits(l, List.of(
+                new Limit("CYCLES", "30000", "15650", "14350", ""),
+                new Limit("CALENDAR_DAYS", "7300", "3000", "4298", "2018-08-01")))));
+
+        assertThat(oneOut.lines().get(0).problems()).isEmpty();
+        assertThat(twoOut.lines().get(0).problems()).singleElement().asString()
+                .startsWith("Calendar days figures don't add up");
+    }
+
+    @Test
+    void aLookAlikeAmongSimilarValuesIsFlaggedWithoutAnyAcceptedSheet() {
+        ValidatedSheet serial = validate(withLine(esn001Current(), 4, l -> new ExtractedSheet.Line(l.page(), l.row(),
+                l.partNumber(), "SN-DEMO-0O1-4", l.description(), l.module(), l.limits(), l.confidence(), l.note())));
+        ValidatedSheet part = validate(withLine(esn001Current(), 4, l -> partNumber(l, "DEM0-LPT-D1")));
+
+        assertThat(serial.lines().get(3).problems()).containsExactly("Serial SN-DEMO-0O1-4 has a letter 'O' at "
+                + "position 10 where the other lines have a digit: possible look-alike misread");
+        assertThat(part.lines().get(3).problems()).containsExactly("Part number DEM0-LPT-D1 has a digit '0' at "
+                + "position 4 where the other lines have a letter: possible look-alike misread");
+    }
+
+    @Test
+    void differentButOrdinaryCharactersAreNotFlagged() {
+        // DEMO-LPT-SH vs the D1 parts: H is not a look-alike of a digit; SN-DEMO-777-3 is all digits like the rest
+        assertThat(validate(esn001Current()).lines()).allSatisfy(l -> assertThat(l.problems()).isEmpty());
+    }
+
+    @Test
+    void cyclesMustBeWholeButHoursMayHaveDecimals() {
+        ValidatedSheet cycles = validate(withLine(esn001Current(), 1, l -> limits(l,
+                List.of(new Limit("CYCLES", "30000", "15650.5", "14349.5", "")))));
+        ValidatedSheet hours = validate(withLine(esn001Current(), 1, l -> limits(l,
+                List.of(new Limit("HOURS", "60000", "29890.25", "30109.75", "")))));
+
+        assertThat(cycles.lines().get(0).problems()).containsExactly(
+                "Cycles used 15650.5 is not a whole number", "Cycles remaining 14349.5 is not a whole number");
+        assertThat(hours.lines().get(0).problems()).isEmpty();
     }
 
     @Test
