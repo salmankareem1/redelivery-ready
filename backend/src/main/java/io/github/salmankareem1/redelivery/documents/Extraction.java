@@ -14,8 +14,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.Objects;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 /**
  * One attempt to read a document with AI: which model and settings, what it cost in tokens, and exactly what
@@ -46,8 +44,7 @@ public class Extraction {
     @Column(nullable = false)
     private ExtractionStatus status = ExtractionStatus.RUNNING;
 
-    /** The AI's structured output as returned, never edited. */
-    @JdbcTypeCode(SqlTypes.JSON)
+    /** The AI's output exactly as returned, byte for byte, even if it isn't valid JSON. Never edited. */
     private String rawOutput;
 
     private String stopReason;

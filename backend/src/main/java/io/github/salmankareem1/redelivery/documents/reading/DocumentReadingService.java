@@ -134,12 +134,6 @@ public class DocumentReadingService {
                 return;
             }
 
-            if (!validator.isJson(result.rawOutput())) {
-                // raw_output is a JSON column, so text that isn't JSON can't be kept there (yet)
-                fail(documentId, extractionId, "The AI output could not be read as a status sheet (not JSON)",
-                        new SheetReader.Result(null, result.stopReason(), result.inputTokens(), result.outputTokens()));
-                return;
-            }
             tx.executeWithoutResult(status -> {
                 Document doc = documents.findById(documentId).orElseThrow();
                 Extraction extraction = extractions.findById(extractionId).orElseThrow();

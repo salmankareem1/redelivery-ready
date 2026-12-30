@@ -103,7 +103,7 @@ A decision is final: reviewing a finding twice returns `409 Conflict`. There is 
 | `POST /api/assets/{assetId}/documents` | Upload a status sheet (multipart: `file`, `sheetKind` = `CURRENT` or `LAST_ACCEPTED`). PDF, JPEG or PNG, up to 20 MB. The type is checked from the file's content, not its name. The same file can't be uploaded twice (`409`). |
 | `GET /api/assets/{assetId}/documents`, `GET /api/documents/{id}` | List or show uploaded documents and their reading status. |
 | `POST /api/documents/{id}/read` | Read the document with Claude in the background (`202`); the document goes `READING`, then `READ` or `FAILED`. Off unless `REDELIVERY_AI_ENABLED=true` (`503` otherwise). |
-| `GET /api/documents/{id}/extractions` | Every reading attempt: model, effort, prompt version, tokens used, and the AI's raw output. |
+| `GET /api/documents/{id}/extractions` | Every reading attempt: model, effort, prompt version, tokens used, and the AI's answer exactly as returned (kept even if it isn't valid JSON). |
 
   Files are stored on disk under `backend/data/documents/` (set `DOCUMENT_STORAGE_DIR` to change it), named by their SHA-256; that folder is not committed. **Upload synthetic documents only**: reading sends the file to Anthropic's API.
 

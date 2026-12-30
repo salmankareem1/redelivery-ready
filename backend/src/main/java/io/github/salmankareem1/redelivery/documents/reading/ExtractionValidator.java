@@ -45,19 +45,6 @@ public class ExtractionValidator {
         this.minConfidence = minConfidence.setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Whether the text is JSON at all (the extraction record can only keep JSON). */
-    public boolean isJson(String rawOutput) {
-        if (rawOutput == null) {
-            return false;
-        }
-        try {
-            json.readTree(rawOutput);
-            return true;
-        } catch (JsonProcessingException e) {
-            return false;
-        }
-    }
-
     public ValidatedSheet validate(String rawOutput, String expectedAssetSerial) {
         ExtractedSheet sheet;
         try {

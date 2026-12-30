@@ -227,7 +227,7 @@ class DocumentReadingApiTest {
     }
 
     @Test
-    void unusableOutputFailsWithoutCrashing() throws Exception {
+    void outputThatIsNotJsonFailsTheDocumentButIsKeptExactly() throws Exception {
         long id = upload();
         reader.answer("{\"header\": ");
 
@@ -235,9 +235,11 @@ class DocumentReadingApiTest {
 
         mockMvc.perform(get("/api/documents/{id}", id))
                 .andExpect(jsonPath("$.readingStatus").value("FAILED"))
-                .andExpect(jsonPath("$.errorMessage").value("The AI output could not be read as a status sheet (not JSON)"));
+                .andExpect(jsonPath("$.errorMessage").value("The AI output could not be read as a status sheet"));
+        // The call itself worked: its broken answer is kept byte for byte for the audit
         mockMvc.perform(get("/api/documents/{id}/extractions", id))
-                .andExpect(jsonPath("$[0].status").value("FAILED"))
+                .andExpect(jsonPath("$[0].status").value("SUCCEEDED"))
+                .andExpect(jsonPath("$[0].rawOutput").value("{\"header\": "))
                 .andExpect(jsonPath("$[0].outputTokens").value(700));
     }
 

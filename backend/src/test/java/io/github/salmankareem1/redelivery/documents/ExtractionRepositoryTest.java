@@ -3,7 +3,6 @@ package io.github.salmankareem1.redelivery.documents;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.salmankareem1.redelivery.RepositoryTest;
 import io.github.salmankareem1.redelivery.parts.Asset;
 import io.github.salmankareem1.redelivery.parts.AssetRepository;
@@ -21,18 +20,18 @@ class ExtractionRepositoryTest {
     @Autowired private TestEntityManager em;
 
     @Test
-    void keepsTheRawAiOutputAndUsage() throws Exception {
+    void keepsTheRawAiOutputExactlyAndTheUsage() {
         Document doc = document("a");
         Extraction extraction = extractions.save(new Extraction(doc, "test-model", "high", "llp-sheet-v1"));
-        String raw = "{\"header\": {\"engineSerialNumber\": \"ESN-DEMO-001\"}, \"lines\": []}";
+        // Key order and spacing as the model wrote them: nothing may be reformatted
+        String raw = "{\"lines\": [],   \"header\": {\"engineSerialNumber\": \"ESN-DEMO-001\"}}\n";
         extraction.succeeded(raw, "end_turn", 2100, 640);
         em.flush();
         em.clear();
 
         Extraction read = extractions.findByDocumentIdOrderByStartedAtDesc(doc.getId()).get(0);
         assertThat(read.getStatus()).isEqualTo(ExtractionStatus.SUCCEEDED);
-        ObjectMapper json = new ObjectMapper();
-        assertThat(json.readTree(read.getRawOutput())).isEqualTo(json.readTree(raw));
+        assertThat(read.getRawOutput()).isEqualTo(raw);
         assertThat(read.getInputTokens()).isEqualTo(2100);
         assertThat(read.getOutputTokens()).isEqualTo(640);
         assertThat(read.getStartedAt()).isNotNull();
@@ -47,6 +46,17 @@ class ExtractionRepositoryTest {
 
         assertThat(extraction.getStatus()).isEqualTo(ExtractionStatus.FAILED);
         assertThat(extraction.getErrorMessage()).isEqualTo("The model declined the request");
+    }
+
+    @Test
+    void outputThatIsNotJsonIsKeptToo() {
+        Extraction extraction = extractions.save(new Extraction(document("d"), "test-model", null, "llp-sheet-v1"));
+        extraction.succeeded("Sorry, the page is blank.", "end_turn", 900, 12);
+        em.flush();
+        em.clear();
+
+        assertThat(extractions.findById(extraction.getId()).orElseThrow().getRawOutput())
+                .isEqualTo("Sorry, the page is blank.");
     }
 
     @Test
