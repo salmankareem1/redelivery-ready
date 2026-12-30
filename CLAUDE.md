@@ -31,7 +31,7 @@ Scope is locked: **Airbus A320 family, life-limited parts only** (engines, landi
 
 - **Backend:** Java 21, Spring Boot 3.5, Maven. Package root `io.github.salmankareem1.redelivery`, one package per feature (`aircraft`, `parts`, `documents`, `rules`, `findings`, `analytics`).
 - **Database:** PostgreSQL with Flyway. Every schema change is a new migration file `V<n>__<description>.sql`; never edit an applied migration.
-- **AI:** Spring AI, model and API key from environment variables. Prompts live in `backend/src/main/resources/prompts/`.
+- **AI:** the official Anthropic Java SDK (`com.anthropic:anthropic-java`), chosen over Spring AI on 2026-12-30 for direct PDF/image input, strict structured output and refusal fallbacks. Model `claude-opus-5-5`. Credentials from `ant auth login` or the `ANTHROPIC_API_KEY` environment variable, never in the repo. Prompts live in `backend/src/main/resources/prompts/`.
 - **Frontend:** React + TypeScript + Vite, in `frontend/`. Charts with Recharts.
 - **Tests:** JUnit 5 + Mockito for Java; every rule in the rules engine has its own unit tests, including a case where it should NOT fire.
 - **Commits:** short imperative messages, e.g. `Add LLP status entity and migration`.
@@ -66,8 +66,10 @@ Day 3 (2026-12-10):
   - Findings API: run the rules per aircraft, list findings, confirm or dismiss (row-locked, decisions final, dismiss needs a note). No sign-in yet: the reviewer name is typed in.
   - Rule severities updated from Q17/Q20 answers: serial changed CRITICAL (documents can't be linked yet); cycle gain CRITICAL if the part gained more, WARNING if fewer; remaining-life message mentions thrust-rating pro-rating.
   - Frontend findings page (hash routing `#/aircraft/{msn}`, no router library). Frontend tests: Vitest + React Testing Library + jsdom, `npm test`.
+  - Read stage design approved (2026-12-30): Anthropic Java SDK instead of Spring AI; PDFBox (test scope) for synthetic documents; migration V3 adds an `extraction` table and a sheet review status; an extracted sheet needs a person's acceptance before the rules use it; pass bar = 0 silent errors on part/serial numbers, >=99% field accuracy on clean PDFs, every scan error caught (NEEDS_REVIEW).
+  - Read step 1 done: `documents.synthetic` (test code) generates 52 documents from the seed data with answer files, into `backend/target/synthetic-documents/`. Traps: scans, page break after row 3 (ESN-DEMO-002 CURRENT), hand correction on row 2 (ESN-DEMO-003 CURRENT, expects review). Seed serials mix O and 0 ("DEMO-001"), which scans test naturally.
 - **Local setup:** the Docker database is on host port **5433** (a native PostgreSQL holds 5432). `mvn test` needs Docker running.
 - **Open:** IATA-dependent questions in `docs/questions.md` are for Salman to answer by reading the guidance directly, outside any AI tool; never read IATA documents with AI.
 - **Deferred from Q17/Q20:** remaining-life-vs-cycles check (needs a reason field), ±1–2 cycle cut-off tolerance (needs sheet times), replacement-part cycle reconciliation (needs install events), HIGH/MEDIUM severities (needs a migration; HIGH maps to WARNING for now).
-- **Next candidates:** more rules (new part number, life limit changed, cannot calculate), open-findings counts on the portfolio list, then document reading.
+- **Next:** Read step 2 (upload endpoint, file storage, migration V3), then step 3 extraction + validation with recorded responses, step 4 accuracy evaluation (needs credentials and Salman's go-ahead for the spend), step 5 frontend upload and review screen. Later: more rules, open-findings counts on the portfolio list.
 - **npm:** large downloads sometimes fail on this machine with `ERR_SSL_DECRYPTION_FAILED_OR_BAD_RECORD_MAC`; installing one package at a time with `--maxsockets=1` worked.

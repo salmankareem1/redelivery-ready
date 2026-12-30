@@ -2,7 +2,7 @@
 
 An open-source learning project: a tool that reads aircraft life-limited part (LLP) records, checks them against rules, and helps a lessor see which lease returns are at risk and what that could cost.
 
-> **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator and a first rules engine (Check stage) are in place. No document reading or UI beyond the aircraft list yet.
+> **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage) has started: the synthetic test documents exist; AI extraction is not built yet.
 > **Data:** everything in this repository is synthetic. No real lessor, lessee, aircraft or maintenance records are used.
 
 ## The problem
@@ -63,6 +63,10 @@ npm test
 
 Frontend tests use Vitest and React Testing Library with a fake API, so no backend is needed.
 
+### Synthetic test documents
+
+`mvn test` also generates the synthetic LLP status-sheet documents the AI extraction will be measured against, into `backend/target/synthetic-documents/` (52 documents, each with a `<file>.expected.json` answer file). They are built from the seed data in two layouts of this project's own design: clean PDFs, degraded image-only scans (PDF and JPEG), a table split across two pages, and a hand-written correction. Every page is marked as a fictional test document. To write them elsewhere: `mvn test -Dtest=SyntheticDocumentsTest -Dsynthetic.out=<folder>`.
+
 ## What works so far
 
 - **Data model** (Flyway `V2__llp_model.sql`): aircraft, assets (engines, landing gear, APU), documents, LLP status sheets, LLP lines, life limits (cycles, hours, landings or calendar days; several per part) and findings. Seed data: 3 fictional aircraft, 6 fictional engines, a last accepted and a current sheet per engine, with 3 planted discrepancies.
@@ -99,7 +103,7 @@ A decision is final: reviewing a finding twice returns `409 Conflict`. There is 
 
 - [x] Week 0: project skeleton
 - [ ] Week 1: domain glossary, data model, synthetic data generator (glossary, data model and seed data done)
-- [ ] Week 2: document reading (OCR + AI extraction) and rules engine (first six rules done)
+- [ ] Week 2: document reading (AI extraction; synthetic test documents done) and rules engine (first six rules done)
 - [ ] Week 3: risk scoring, cost of delay, portfolio dashboard
 - [ ] Week 4: demo, write-up, results
 
