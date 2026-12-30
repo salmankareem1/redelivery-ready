@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Objects;
 import org.hibernate.annotations.CreationTimestamp;
 
 /**
@@ -60,6 +61,19 @@ public class LlpStatusSheet {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    /** The AI extraction that produced this sheet; null for sheets entered by hand. Plain id, like documentId. */
+    @Column(name = "extraction_id")
+    private Long extractionId;
+
+    /** Only ACCEPTED sheets are used by the rules engine. Sheets entered by hand count as accepted. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private SheetReviewStatus reviewStatus = SheetReviewStatus.ACCEPTED;
+
+    private String reviewedBy;
+    private Instant reviewedAt;
+    private String reviewNote;
+
     protected LlpStatusSheet() {
         // for JPA
     }
@@ -75,6 +89,45 @@ public class LlpStatusSheet {
         this.thrustRating = thrustRating;
     }
 
+    /**
+     * A sheet read by AI from a document: it waits for a person before the rules use it.
+     */
+    public static LlpStatusSheet fromExtraction(Asset asset, Long documentId, Long extractionId, LocalDate asOfDate,
+                                                SheetKind sheetKind, BigDecimal assetTsn, Integer assetCsn,
+                                                String thrustRating) {
+        LlpStatusSheet sheet = new LlpStatusSheet(asset, Objects.requireNonNull(documentId, "documentId"), asOfDate,
+                sheetKind, assetTsn, assetCsn, thrustRating);
+        sheet.extractionId = Objects.requireNonNull(extractionId, "extractionId");
+        sheet.reviewStatus = SheetReviewStatus.AWAITING_REVIEW;
+        return sheet;
+    }
+
+    /** A person accepts the sheet, so the rules engine may use it. Final: a reviewed sheet can't be reviewed again. */
+    public void accept(String reviewer, String note) {
+        review(SheetReviewStatus.ACCEPTED, reviewer, note);
+    }
+
+    /** A person rejects the sheet (e.g. the reading is wrong). It is kept for the record but never used. */
+    public void reject(String reviewer, String note) {
+        if (note == null || note.isBlank()) {
+            throw new IllegalArgumentException("A note is required to reject a sheet");
+        }
+        review(SheetReviewStatus.REJECTED, reviewer, note);
+    }
+
+    private void review(SheetReviewStatus outcome, String reviewer, String note) {
+        if (reviewer == null || reviewer.isBlank()) {
+            throw new IllegalArgumentException("A reviewer is required");
+        }
+        if (reviewStatus != SheetReviewStatus.AWAITING_REVIEW) {
+            throw new IllegalStateException("Sheet " + id + " is not awaiting review: " + reviewStatus);
+        }
+        this.reviewStatus = outcome;
+        this.reviewedBy = reviewer.strip();
+        this.reviewedAt = Instant.now();
+        this.reviewNote = note;
+    }
+
     public Long getId() { return id; }
     public Asset getAsset() { return asset; }
     public Long getDocumentId() { return documentId; }
@@ -84,4 +137,9 @@ public class LlpStatusSheet {
     public Integer getAssetCsn() { return assetCsn; }
     public String getThrustRating() { return thrustRating; }
     public Instant getCreatedAt() { return createdAt; }
+    public Long getExtractionId() { return extractionId; }
+    public SheetReviewStatus getReviewStatus() { return reviewStatus; }
+    public String getReviewedBy() { return reviewedBy; }
+    public Instant getReviewedAt() { return reviewedAt; }
+    public String getReviewNote() { return reviewNote; }
 }

@@ -1,6 +1,7 @@
 package io.github.salmankareem1.redelivery.documents;
 
 import io.github.salmankareem1.redelivery.parts.Asset;
+import io.github.salmankareem1.redelivery.parts.SheetKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +14,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Objects;
 import org.hibernate.annotations.CreationTimestamp;
 
 /** An uploaded record file for an asset, and how far reading it has got. */
@@ -54,6 +56,12 @@ public class Document {
 
     private String errorMessage;
 
+    /** For LLP status sheets: CURRENT or LAST_ACCEPTED, as stated by the uploader. Never decided by the AI. */
+    @Enumerated(EnumType.STRING)
+    private SheetKind sheetKind;
+
+    private Long sizeBytes;
+
     protected Document() {
         // for JPA
     }
@@ -66,6 +74,15 @@ public class Document {
         this.contentType = contentType;
         this.sha256 = sha256;
         this.storagePath = storagePath;
+    }
+
+    /** An uploaded LLP status sheet, with the kind the uploader stated and the file size. */
+    public static Document llpStatusSheet(Asset asset, SheetKind sheetKind, String fileName, String contentType,
+                                          String sha256, String storagePath, long sizeBytes) {
+        Document d = new Document(asset, DocumentType.LLP_STATUS_SHEET, fileName, contentType, sha256, storagePath);
+        d.sheetKind = Objects.requireNonNull(sheetKind, "sheetKind");
+        d.sizeBytes = sizeBytes;
+        return d;
     }
 
     public void markReading() {
@@ -93,4 +110,6 @@ public class Document {
     public Instant getUploadedAt() { return uploadedAt; }
     public ReadingStatus getReadingStatus() { return readingStatus; }
     public String getErrorMessage() { return errorMessage; }
+    public SheetKind getSheetKind() { return sheetKind; }
+    public Long getSizeBytes() { return sizeBytes; }
 }

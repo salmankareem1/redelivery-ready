@@ -1,5 +1,7 @@
 # Java / Maven
 backend/target/
+# Uploaded documents (local storage)
+backend/data/
 *.class
 
 # Node

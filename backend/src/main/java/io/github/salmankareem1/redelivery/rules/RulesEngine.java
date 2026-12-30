@@ -42,7 +42,7 @@ public class RulesEngine {
     public RunSummary run(Long assetId) {
         Optional<Comparison> loaded = loader.load(assetId);
         if (loaded.isEmpty()) {
-            return new RunSummary(assetId, 0, 0, "No CURRENT status sheet to check");
+            return new RunSummary(assetId, 0, 0, "No accepted CURRENT status sheet to check");
         }
         Comparison comparison = loaded.get();
         Asset asset = comparison.current().getAsset();

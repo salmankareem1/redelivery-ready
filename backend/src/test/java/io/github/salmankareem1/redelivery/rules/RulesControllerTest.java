@@ -37,7 +37,7 @@ class RulesControllerTest {
         when(aircraftRepository.findByMsn("9001")).thenReturn(Optional.of(aircraft));
         when(assetRepository.findByAircraftIdOrderByPositionAsc(1L)).thenReturn(List.of(eng1, eng2));
         when(engine.run(10L)).thenReturn(new RunSummary(10L, 1, 2, null));
-        when(engine.run(11L)).thenReturn(new RunSummary(11L, 0, 0, "No CURRENT status sheet to check"));
+        when(engine.run(11L)).thenReturn(new RunSummary(11L, 0, 0, "No accepted CURRENT status sheet to check"));
 
         mockMvc.perform(post("/api/aircraft/9001/rules/run"))
                 .andExpect(status().isOk())
@@ -46,7 +46,7 @@ class RulesControllerTest {
                 .andExpect(jsonPath("$.alreadyKnown").value(2))
                 .andExpect(jsonPath("$.assets[0].assetSerialNumber").value("ESN-DEMO-001"))
                 .andExpect(jsonPath("$.assets[0].position").value("ENG1"))
-                .andExpect(jsonPath("$.assets[1].note").value("No CURRENT status sheet to check"));
+                .andExpect(jsonPath("$.assets[1].note").value("No accepted CURRENT status sheet to check"));
     }
 
     @Test

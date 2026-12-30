@@ -95,6 +95,18 @@ Severities for the serial and cycle rules follow `docs/questions.md` Q17 and Q20
 
 A decision is final: reviewing a finding twice returns `409 Conflict`. There is no endpoint to edit or delete a finding. Errors come back as JSON with a readable `detail`.
 
+- **Document upload** (Read stage, no AI yet):
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/aircraft/{msn}/assets` | The engines (and other assets) fitted to an aircraft, with their ids. |
+| `POST /api/assets/{assetId}/documents` | Upload a status sheet (multipart: `file`, `sheetKind` = `CURRENT` or `LAST_ACCEPTED`). PDF, JPEG or PNG, up to 20 MB. The type is checked from the file's content, not its name. The same file can't be uploaded twice (`409`). |
+| `GET /api/assets/{assetId}/documents`, `GET /api/documents/{id}` | List or show uploaded documents and their reading status. |
+
+  Files are stored on disk under `backend/data/documents/` (set `DOCUMENT_STORAGE_DIR` to change it), named by their SHA-256; that folder is not committed. Uploading only stores the file: reading it with AI is the next step. **Upload synthetic documents only** — once reading is built, uploaded files are sent to Anthropic's API.
+
+  A status sheet read by AI will wait for a person to accept it; the rules engine only uses accepted sheets.
+
 - **Findings page** (frontend): select an aircraft in the portfolio to open its page (`#/aircraft/9001`). Run the checks, filter findings by status, compare the last accepted and current lines side by side with the changed value highlighted, open the evidence, and confirm or dismiss. Every decision has a final "this is final" step, and dismissing needs a note.
 
 > **No sign-in yet.** The reviewer's name is typed into the request and is not checked. Before this is used by anyone else, it must come from a signed-in user.

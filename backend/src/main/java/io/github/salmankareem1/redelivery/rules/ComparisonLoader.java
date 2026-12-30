@@ -7,6 +7,7 @@ import io.github.salmankareem1.redelivery.parts.LlpRecordRepository;
 import io.github.salmankareem1.redelivery.parts.LlpStatusSheet;
 import io.github.salmankareem1.redelivery.parts.LlpStatusSheetRepository;
 import io.github.salmankareem1.redelivery.parts.SheetKind;
+import io.github.salmankareem1.redelivery.parts.SheetReviewStatus;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -32,14 +33,16 @@ public class ComparisonLoader {
         this.limits = limits;
     }
 
-    /** Empty when the asset has no CURRENT sheet, so there is nothing to check. */
+    /**
+     * Empty when the asset has no accepted CURRENT sheet, so there is nothing to check.
+     * Sheets awaiting review or rejected are never used: AI-read data must be accepted by a person first.
+     */
     public Optional<Comparison> load(Long assetId) {
-        Optional<LlpStatusSheet> current = sheets.findFirstByAssetIdAndSheetKindOrderByAsOfDateDesc(assetId, SheetKind.CURRENT);
+        Optional<LlpStatusSheet> current = accepted(assetId, SheetKind.CURRENT);
         if (current.isEmpty()) {
             return Optional.empty();
         }
-        LlpStatusSheet accepted = sheets.findFirstByAssetIdAndSheetKindOrderByAsOfDateDesc(assetId, SheetKind.LAST_ACCEPTED)
-                .orElse(null);
+        LlpStatusSheet accepted = accepted(assetId, SheetKind.LAST_ACCEPTED).orElse(null);
 
         List<LlpRecord> currentLines = records.findByStatusSheetIdOrderByIdAsc(current.get().getId());
         List<LlpRecord> acceptedLines = accepted == null ? List.of() : records.findByStatusSheetIdOrderByIdAsc(accepted.getId());
@@ -55,5 +58,10 @@ public class ComparisonLoader {
         linesById.forEach((id, line) -> limitsByLine.put(line, limitsById.getOrDefault(id, List.of())));
 
         return Optional.of(Comparison.of(current.get(), currentLines, accepted, acceptedLines, limitsByLine));
+    }
+
+    private Optional<LlpStatusSheet> accepted(Long assetId, SheetKind kind) {
+        return sheets.findFirstByAssetIdAndSheetKindAndReviewStatusOrderByAsOfDateDescIdDesc(
+                assetId, kind, SheetReviewStatus.ACCEPTED);
     }
 }

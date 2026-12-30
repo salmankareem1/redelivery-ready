@@ -11,12 +11,22 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB      # matches redelivery.documents.max-bytes
+      max-request-size: 21MB
   mvc:
     problemdetails:
       enabled: true   # errors as RFC 9457 JSON with a readable "detail" (e.g. "No aircraft with MSN 1234")
 
 server:
   port: 8080
+
+redelivery:
+  documents:
+    # Uploaded files are kept here, named by their SHA-256. Not part of the repository.
+    storage-dir: ${DOCUMENT_STORAGE_DIR:./data/documents}
+    max-bytes: 20971520        # 20 MB
 
 management:
   endpoints:

@@ -10,6 +10,12 @@ import io.github.salmankareem1.redelivery.findings.FindingStatus;
 import io.github.salmankareem1.redelivery.findings.Severity;
 import io.github.salmankareem1.redelivery.parts.Asset;
 import io.github.salmankareem1.redelivery.parts.AssetRepository;
+import io.github.salmankareem1.redelivery.parts.AssetType;
+import io.github.salmankareem1.redelivery.parts.LlpStatusSheet;
+import io.github.salmankareem1.redelivery.parts.SheetKind;
+import io.github.salmankareem1.redelivery.documents.Document;
+import io.github.salmankareem1.redelivery.documents.Extraction;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,7 +108,34 @@ class RulesEngineSeedDataTest {
         RunSummary summary = engine.run(-1L);
 
         assertThat(summary.created()).isZero();
-        assertThat(summary.note()).contains("No CURRENT status sheet");
+        assertThat(summary.note()).contains("No accepted CURRENT status sheet");
+    }
+
+    @Test
+    void aSheetAwaitingReviewIsNotUsedUntilAPersonAcceptsIt() {
+        Asset engine = assetRepository.findByAssetTypeAndSerialNumber(AssetType.ENGINE, "ESN-DEMO-001").orElseThrow();
+        Document doc = em.persist(Document.llpStatusSheet(engine, SheetKind.CURRENT, "newer.pdf", "application/pdf",
+                "e".repeat(64), "ee/newer.pdf", 10));
+        Extraction extraction = em.persist(new Extraction(doc, "test-model", null, "test"));
+        // A newer CURRENT sheet with no lines: if it were used, all five accepted parts would be reported missing
+        LlpStatusSheet newer = em.persist(LlpStatusSheet.fromExtraction(engine, doc.getId(), extraction.getId(),
+                LocalDate.of(2026, 12, 20), SheetKind.CURRENT, null, null, null));
+        em.flush();
+
+        RunSummary awaiting = engine(engine.getId());
+        assertThat(awaiting.created()).isEqualTo(1);   // only D1, from the accepted current sheet
+
+        newer.accept("test.reviewer", null);
+        em.flush();
+
+        RunSummary accepted = engine(engine.getId());
+        assertThat(accepted.created()).isEqualTo(5);
+        assertThat(findingRepository.findAll()).filteredOn(f -> f.getRuleCode().equals(LlpPartMissingRule.CODE))
+                .hasSize(5);
+    }
+
+    private RunSummary engine(Long assetId) {
+        return engine.run(assetId);
     }
 
     private List<RunSummary> runAll() {
