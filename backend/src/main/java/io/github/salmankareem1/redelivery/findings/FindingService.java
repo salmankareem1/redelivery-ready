@@ -46,8 +46,12 @@ public class FindingService {
         return FindingView.of(f);
     }
 
+    /** Dismissing needs a reason: the next reviewer must be able to see why it was not a real discrepancy. */
     @Transactional
     public FindingView dismiss(Long id, ReviewRequest review) {
+        if (review.note() == null || review.note().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A note is required to dismiss a finding");
+        }
         Finding f = get(id);
         guardOpen(f);
         f.dismiss(review.reviewedBy().strip(), review.reviewerRole(), review.note());

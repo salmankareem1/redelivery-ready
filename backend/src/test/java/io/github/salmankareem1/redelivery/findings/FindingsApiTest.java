@@ -90,6 +90,26 @@ class FindingsApiTest {
     }
 
     @Test
+    void dismissingNeedsANoteButConfirmingDoesNot() throws Exception {
+        mockMvc.perform(post("/api/aircraft/9002/rules/run")).andExpect(status().isOk());
+        String body = mockMvc.perform(get("/api/aircraft/9002/findings"))
+                .andReturn().getResponse().getContentAsString();
+        int id = JsonPath.read(body, "$[0].id");
+
+        mockMvc.perform(post("/api/findings/{id}/dismiss", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reviewedBy\": \"test.reviewer\", \"note\": \"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("A note is required to dismiss a finding"));
+        mockMvc.perform(get("/api/aircraft/9002/findings").param("status", "OPEN"))
+                .andExpect(jsonPath("$.length()").value(1));   // still open: nothing changed
+
+        mockMvc.perform(post("/api/findings/{id}/confirm", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reviewedBy\": \"test.reviewer\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONFIRMED"));
+    }
+
+    @Test
     void unknownFindingIsNotFound() throws Exception {
         mockMvc.perform(post("/api/findings/999999/confirm").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reviewedBy\": \"test.reviewer\"}"))

@@ -56,6 +56,13 @@ mvn test
 
 Docker must be running: repository and rules-engine tests start a throwaway PostgreSQL with Testcontainers, apply the Flyway migrations and use the synthetic seed data.
 
+```bash
+cd frontend
+npm test
+```
+
+Frontend tests use Vitest and React Testing Library with a fake API, so no backend is needed.
+
 ## What works so far
 
 - **Data model** (Flyway `V2__llp_model.sql`): aircraft, assets (engines, landing gear, APU), documents, LLP status sheets, LLP lines, life limits (cycles, hours, landings or calendar days; several per part) and findings. Seed data: 3 fictional aircraft, 6 fictional engines, a last accepted and a current sheet per engine, with 3 planted discrepancies.
@@ -78,9 +85,11 @@ Docker must be running: repository and rules-engine tests start a throwaway Post
 | `POST /api/aircraft/{msn}/rules/run` | Runs the rules on every engine fitted to the aircraft. Safe to repeat: known findings are not saved again. |
 | `GET /api/aircraft/{msn}/findings?status=OPEN` | The aircraft's findings, most severe first. `status` is optional (`OPEN`, `CONFIRMED`, `DISMISSED`). |
 | `POST /api/findings/{id}/confirm` | A reviewer agrees the finding is real. Body: `{"reviewedBy": "...", "reviewerRole": "...", "note": "..."}` |
-| `POST /api/findings/{id}/dismiss` | A reviewer decides it isn't a real discrepancy. Same body. |
+| `POST /api/findings/{id}/dismiss` | A reviewer decides it isn't a real discrepancy. Same body; a note is required. |
 
 A decision is final: reviewing a finding twice returns `409 Conflict`. There is no endpoint to edit or delete a finding. Errors come back as JSON with a readable `detail`.
+
+- **Findings page** (frontend): select an aircraft in the portfolio to open its page (`#/aircraft/9001`). Run the checks, filter findings by status, compare the last accepted and current lines side by side with the changed value highlighted, open the evidence, and confirm or dismiss. Every decision has a final "this is final" step, and dismissing needs a note.
 
 > **No sign-in yet.** The reviewer's name is typed into the request and is not checked. Before this is used by anyone else, it must come from a signed-in user.
 
