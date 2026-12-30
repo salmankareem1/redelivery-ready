@@ -51,7 +51,7 @@ class RulesEngineSeedDataTest {
                 .extracting(f -> f.getAsset().getSerialNumber(), Finding::getRuleCode, Finding::getSeverity,
                         f -> partOf(f))
                 .containsExactlyInAnyOrder(
-                        tuple("ESN-DEMO-001", LlpSerialChangedRule.CODE, Severity.WARNING, "DEMO-HPT-D1"),
+                        tuple("ESN-DEMO-001", LlpSerialChangedRule.CODE, Severity.CRITICAL, "DEMO-HPT-D1"),
                         tuple("ESN-DEMO-004", LlpRemainingMismatchRule.CODE, Severity.CRITICAL, "DEMO-LPT-D1"),
                         tuple("ESN-DEMO-005", LlpCyclesGainMismatchRule.CODE, Severity.WARNING, "DEMO-HPC-S12"));
         assertThat(found).allSatisfy(f -> {

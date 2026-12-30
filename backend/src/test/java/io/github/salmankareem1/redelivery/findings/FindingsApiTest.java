@@ -44,7 +44,7 @@ class FindingsApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].ruleCode").value("LLP_SERIAL_CHANGED"))
-                .andExpect(jsonPath("$[0].severity").value("WARNING"))
+                .andExpect(jsonPath("$[0].severity").value("CRITICAL"))
                 .andExpect(jsonPath("$[0].assetSerialNumber").value("ESN-DEMO-001"))
                 .andExpect(jsonPath("$[0].current.serialNumber").value("SN-DEMO-777-3"))
                 .andExpect(jsonPath("$[0].accepted.serialNumber").value("SN-DEMO-001-3"))

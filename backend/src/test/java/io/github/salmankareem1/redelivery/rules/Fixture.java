@@ -37,8 +37,13 @@ final class Fixture {
     }
 
     Fixture(Integer acceptedCsn, Integer currentCsn) {
-        accepted = new LlpStatusSheet(engine, null, ACCEPTED_DATE, SheetKind.LAST_ACCEPTED, null, acceptedCsn, "DEMO-27K");
-        current = new LlpStatusSheet(engine, null, CURRENT_DATE, SheetKind.CURRENT, null, currentCsn, "DEMO-27K");
+        this(acceptedCsn, currentCsn, "DEMO-27K", "DEMO-27K");
+    }
+
+    /** With the thrust rating each sheet states (null = not stated). */
+    Fixture(Integer acceptedCsn, Integer currentCsn, String acceptedRating, String currentRating) {
+        accepted = new LlpStatusSheet(engine, null, ACCEPTED_DATE, SheetKind.LAST_ACCEPTED, null, acceptedCsn, acceptedRating);
+        current = new LlpStatusSheet(engine, null, CURRENT_DATE, SheetKind.CURRENT, null, currentCsn, currentRating);
     }
 
     /** A line on the last accepted sheet with a CYCLES limit. Pass null for a value the sheet doesn't state. */

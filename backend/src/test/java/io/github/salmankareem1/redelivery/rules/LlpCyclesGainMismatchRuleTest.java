@@ -12,7 +12,7 @@ class LlpCyclesGainMismatchRuleTest {
     private final LlpCyclesGainMismatchRule rule = new LlpCyclesGainMismatchRule();
 
     @Test
-    void firesWhenThePartGainedFewerCyclesThanTheEngine() {
+    void partGainedFewerCyclesThanTheEngineIsAWarning() {
         // Like planted D3: the part gained 1,150 while the engine gained 1,450.
         Fixture f = new Fixture();
         f.accepted("DEMO-HPC-S12", "SN-1", "20000", "6200", "13800");
@@ -22,18 +22,44 @@ class LlpCyclesGainMismatchRuleTest {
 
         assertThat(hits).singleElement().satisfies(hit -> {
             assertThat(hit.severity()).isEqualTo(Severity.WARNING);
-            assertThat(hit.message()).contains("gained 1150", "engine gained 1450", "may be legitimate");
-            assertThat(hit.evidence()).containsKeys("engineCyclesGained", "partCyclesGained");
+            assertThat(hit.message()).contains("gained 1150", "engine gained 1450", "can be legitimate");
+            assertThat(hit.evidence()).containsKeys("engineCyclesGained", "partCyclesGained")
+                    .containsEntry("direction", "PART_GAINED_FEWER");
         });
     }
 
     @Test
-    void firesWhenThePartGainedMoreCyclesThanTheEngine() {
+    void partGainedMoreCyclesThanTheEngineIsCritical() {
         Fixture f = new Fixture();
         f.accepted("PN-1", "SN-1", "20000", "6200", "13800");
-        f.current("PN-1", "SN-1", "20000", "7700", "12300");
+        f.current("PN-1", "SN-1", "20000", "7700", "12300");   // +1,500 vs engine +1,450
 
-        assertThat(rule.evaluate(f.compare())).hasSize(1);
+        assertThat(rule.evaluate(f.compare())).singleElement().satisfies(hit -> {
+            assertThat(hit.severity()).isEqualTo(Severity.CRITICAL);
+            assertThat(hit.message()).contains("gained 1500", "engine gained 1450", "certified records correction");
+            assertThat(hit.evidence()).containsEntry("direction", "PART_GAINED_MORE");
+        });
+    }
+
+    @Test
+    void oneCycleTooManyIsAlreadyCritical() {
+        // Zero tolerance on raw cycles (Q17).
+        Fixture f = new Fixture();
+        f.accepted("PN-1", "SN-1", "20000", "6200", "13800");
+        f.current("PN-1", "SN-1", "20000", "7651", "12349");
+
+        assertThat(rule.evaluate(f.compare())).singleElement()
+                .satisfies(hit -> assertThat(hit.severity()).isEqualTo(Severity.CRITICAL));
+    }
+
+    @Test
+    void oneCycleTooFewIsAWarning() {
+        Fixture f = new Fixture();
+        f.accepted("PN-1", "SN-1", "20000", "6200", "13800");
+        f.current("PN-1", "SN-1", "20000", "7649", "12351");
+
+        assertThat(rule.evaluate(f.compare())).singleElement()
+                .satisfies(hit -> assertThat(hit.severity()).isEqualTo(Severity.WARNING));
     }
 
     @Test

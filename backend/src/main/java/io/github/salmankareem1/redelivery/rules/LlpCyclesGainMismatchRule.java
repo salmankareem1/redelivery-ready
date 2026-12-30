@@ -11,9 +11,15 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * A part fitted throughout gained a different number of cycles than its engine between the two sheets.
- * WARNING. The message says it may be legitimate: the "part gains what the engine gains" check is
- * unverified, and partial-cycle counting can make them differ (docs/data-model-research.md).
+ * A part that kept its serial gained a different number of raw cycles than its engine between the two sheets.
+ * LLP life is counted in whole engine flight cycles, so a part fitted throughout gains exactly what the
+ * engine gains, with zero tolerance (docs/questions.md Q17, pending the owner's IATA check).
+ * <ul>
+ *   <li>Part gained <b>more</b> than the engine: CRITICAL. Only a certified records correction explains it.</li>
+ *   <li>Part gained <b>fewer</b>: WARNING. It can be legitimate: time off-wing, a removal and refit, a records
+ *       correction, or sheets cut off at different times.</li>
+ * </ul>
+ * Compares raw cycles used, never remaining life (remaining can be pro-rated for thrust rating).
  *
  * <p>Does not fire when the gains are equal; when either sheet doesn't state the engine CSN or a CYCLES
  * used value; for a part whose serial changed; or when the part's cycles went down (that is CRITICAL,
@@ -52,12 +58,17 @@ public class LlpCyclesGainMismatchRule implements Rule {
             if (partGain.signum() < 0 || partGain.compareTo(engineGain) == 0) {
                 continue;
             }
+            boolean gainedMore = partGain.compareTo(engineGain) > 0;
+            String start = "Part " + pair.current().getPartNumber() + " s/n " + pair.current().getSerialNumber()
+                    + " gained " + Evidence.num(partGain) + " cycles between the sheets, but the engine gained "
+                    + Evidence.num(engineGain) + ". ";
             hits.add(new RuleHit(
-                    Severity.WARNING,
-                    "Part " + pair.current().getPartNumber() + " s/n " + pair.current().getSerialNumber()
-                            + " gained " + Evidence.num(partGain) + " cycles between the sheets, but the engine gained "
-                            + Evidence.num(engineGain) + ". This may be legitimate (e.g. partial-cycle counting);"
-                            + " check the engine's cycle records.",
+                    gainedMore ? Severity.CRITICAL : Severity.WARNING,
+                    start + (gainedMore
+                            ? "A part can't gain more cycles than the engine it is fitted to; this needs a certified"
+                                    + " records correction."
+                            : "This can be legitimate (time off-wing, a removal and refit, a records correction, or"
+                                    + " sheets cut off at different times); check the part's movement history."),
                     Evidence.create()
                             .line("current", pair.current())
                             .line("accepted", pair.accepted())
@@ -67,6 +78,7 @@ public class LlpCyclesGainMismatchRule implements Rule {
                             .put("acceptedCyclesUsed", a.get().getUsedValue())
                             .put("currentCyclesUsed", c.get().getUsedValue())
                             .put("partCyclesGained", partGain)
+                            .put("direction", gainedMore ? "PART_GAINED_MORE" : "PART_GAINED_FEWER")
                             .toMap(),
                     pair.current(), pair.accepted(), ""));
         }

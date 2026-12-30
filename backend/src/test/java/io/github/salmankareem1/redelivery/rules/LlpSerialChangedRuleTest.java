@@ -20,10 +20,12 @@ class LlpSerialChangedRuleTest {
         List<RuleHit> hits = rule.evaluate(f.compare());
 
         assertThat(hits).singleElement().satisfies(hit -> {
-            assertThat(hit.severity()).isEqualTo(Severity.WARNING);
+            assertThat(hit.severity()).isEqualTo(Severity.CRITICAL);
             assertThat(hit.current()).isSameAs(c);
             assertThat(hit.accepted()).isSameAs(a);
-            assertThat(hit.message()).contains("SN-NEW", "SN-OLD", "back-to-birth");
+            assertThat(hit.message()).contains("SN-NEW", "SN-OLD", "removal record for SN-OLD",
+                    "installation record with release to service for SN-NEW", "8130-3", "EASA Form 1",
+                    "proven from actual records", "Back-to-birth");
             assertThat(hit.evidence())
                     .containsEntry("currentSerialNumber", "SN-NEW")
                     .containsEntry("acceptedSerialNumber", "SN-OLD");

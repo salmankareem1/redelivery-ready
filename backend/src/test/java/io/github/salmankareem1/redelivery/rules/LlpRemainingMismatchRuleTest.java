@@ -46,6 +46,56 @@ class LlpRemainingMismatchRuleTest {
     }
 
     @Test
+    void saysProRatingMayExplainItWithoutChangingTheSeverity() {
+        Fixture f = new Fixture();   // same thrust rating on both sheets
+        f.current("DEMO-LPT-D1", "SN-1", "25000", "13980", "12020");
+
+        assertThat(rule.evaluate(f.compare())).singleElement().satisfies(hit -> {
+            assertThat(hit.severity()).isEqualTo(Severity.CRITICAL);
+            assertThat(hit.message()).contains("mixed thrust-rating history", "pro-rated")
+                    .doesNotContain("changed between the sheets");
+            assertThat(hit.evidence()).containsEntry("thrustRatingChanged", false)
+                    .containsEntry("currentThrustRating", "DEMO-27K");
+        });
+    }
+
+    @Test
+    void saysExplicitlyWhenTheThrustRatingChangedBetweenTheSheets() {
+        Fixture f = new Fixture(14200, 15650, "DEMO-27K", "DEMO-24K");
+        f.current("DEMO-LPT-D1", "SN-1", "25000", "13980", "12020");
+
+        assertThat(rule.evaluate(f.compare())).singleElement().satisfies(hit -> {
+            assertThat(hit.severity()).isEqualTo(Severity.CRITICAL);
+            assertThat(hit.message()).contains("thrust rating changed between the sheets (DEMO-27K to DEMO-24K)",
+                    "engine shop manual");
+            assertThat(hit.evidence()).containsEntry("thrustRatingChanged", true)
+                    .containsEntry("acceptedThrustRating", "DEMO-27K")
+                    .containsEntry("currentThrustRating", "DEMO-24K");
+        });
+    }
+
+    @Test
+    void doesNotClaimARatingChangeWhenARatingIsNotStated() {
+        Fixture f = new Fixture(14200, 15650, null, "DEMO-24K");
+        f.current("DEMO-LPT-D1", "SN-1", "25000", "13980", "12020");
+
+        assertThat(rule.evaluate(f.compare())).singleElement().satisfies(hit -> {
+            assertThat(hit.message()).doesNotContain("changed between the sheets");
+            assertThat(hit.evidence()).containsEntry("thrustRatingChanged", false)
+                    .doesNotContainKey("acceptedThrustRating");
+        });
+    }
+
+    @Test
+    void aRatingChangeAloneDoesNotFire() {
+        // Pro-rating is only mentioned on a mismatch; a correct sheet with a rating change raises nothing.
+        Fixture f = new Fixture(14200, 15650, "DEMO-27K", "DEMO-24K");
+        f.current("DEMO-LPT-D1", "SN-1", "25000", "13980", "11020");
+
+        assertThat(rule.evaluate(f.compare())).isEmpty();
+    }
+
+    @Test
     void understatedRemainingIsAWarning() {
         Fixture f = new Fixture();
         f.current("DEMO-LPT-D1", "SN-1", "25000", "13980", "10020");

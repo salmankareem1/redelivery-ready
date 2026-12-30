@@ -71,12 +71,14 @@ Frontend tests use Vitest and React Testing Library with a fake API, so no backe
 
 | Rule | Severity |
 |---|---|
-| Serial number changed for the same part number | WARNING (until supporting documents are linked) |
-| Stated remaining life doesn't add up | CRITICAL if overstated, WARNING if understated |
-| Part gained a different number of cycles than its engine | WARNING (may be legitimate) |
+| Serial number changed for the same part number | CRITICAL: the removal record, installation record with release to service, release certificate and proven cycle history can't be shown yet (no document linking) |
+| Stated remaining life doesn't add up | CRITICAL if overstated, WARNING if understated. The message notes the figure may be pro-rated for thrust rating |
+| Part gained a different number of raw cycles than its engine (zero tolerance) | CRITICAL if it gained more, WARNING if fewer (fewer can be legitimate) |
 | Cycles went down (engine CSN or a part's cycles used) | CRITICAL |
 | Part on the last accepted sheet is missing from the current sheet | WARNING |
 | Life limit reached | CRITICAL |
+
+Severities for the serial and cycle rules follow `docs/questions.md` Q17 and Q20, answered from non-IATA public sources and pending the owner's own check against the IATA guidance.
 
 - **Findings API:**
 
