@@ -2,7 +2,7 @@
 
 An open-source learning project: a tool that reads aircraft life-limited part (LLP) records, checks them against rules, and helps a lessor see which lease returns are at risk and what that could cost.
 
-> **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage) has started: the synthetic test documents exist; AI extraction is not built yet.
+> **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload and AI extraction with Java validation are built and tested with fake AI answers; it has not yet been run against the real API or measured.
 > **Data:** everything in this repository is synthetic. No real lessor, lessee, aircraft or maintenance records are used.
 
 ## The problem
@@ -95,17 +95,21 @@ Severities for the serial and cycle rules follow `docs/questions.md` Q17 and Q20
 
 A decision is final: reviewing a finding twice returns `409 Conflict`. There is no endpoint to edit or delete a finding. Errors come back as JSON with a readable `detail`.
 
-- **Document upload** (Read stage, no AI yet):
+- **Document upload and reading** (Read stage):
 
 | Endpoint | What it does |
 |---|---|
 | `GET /api/aircraft/{msn}/assets` | The engines (and other assets) fitted to an aircraft, with their ids. |
 | `POST /api/assets/{assetId}/documents` | Upload a status sheet (multipart: `file`, `sheetKind` = `CURRENT` or `LAST_ACCEPTED`). PDF, JPEG or PNG, up to 20 MB. The type is checked from the file's content, not its name. The same file can't be uploaded twice (`409`). |
 | `GET /api/assets/{assetId}/documents`, `GET /api/documents/{id}` | List or show uploaded documents and their reading status. |
+| `POST /api/documents/{id}/read` | Read the document with Claude in the background (`202`); the document goes `READING`, then `READ` or `FAILED`. Off unless `REDELIVERY_AI_ENABLED=true` (`503` otherwise). |
+| `GET /api/documents/{id}/extractions` | Every reading attempt: model, effort, prompt version, tokens used, and the AI's raw output. |
 
-  Files are stored on disk under `backend/data/documents/` (set `DOCUMENT_STORAGE_DIR` to change it), named by their SHA-256; that folder is not committed. Uploading only stores the file: reading it with AI is the next step. **Upload synthetic documents only** — once reading is built, uploaded files are sent to Anthropic's API.
+  Files are stored on disk under `backend/data/documents/` (set `DOCUMENT_STORAGE_DIR` to change it), named by their SHA-256; that folder is not committed. **Upload synthetic documents only**: reading sends the file to Anthropic's API.
 
-  A status sheet read by AI will wait for a person to accept it; the rules engine only uses accepted sheets.
+  **How reading works ("AI proposes, code decides"):** Claude (`claude-opus-5-5` through the official Anthropic Java SDK) transcribes the sheet into a fixed JSON schema, copying values as printed and giving each line a confidence and a note. Java then checks everything before storing: the engine serial must match the engine the file was uploaded to, the date and every number must parse and fit, units must be known. A wrong engine, missing date or no lines fails the whole document; anything doubtful on a line (low confidence, a hand correction, a value that isn't a number, a duplicate part) marks that line `NEEDS_REVIEW`. The result is a new sheet `AWAITING_REVIEW`; the rules engine ignores it until a person accepts it.
+
+  To turn reading on locally: sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`), then start the backend with `REDELIVERY_AI_ENABLED=true`. Optional: `REDELIVERY_AI_MODEL`, `REDELIVERY_AI_EFFORT` (default `high`).
 
 - **Findings page** (frontend): select an aircraft in the portfolio to open its page (`#/aircraft/9001`). Run the checks, filter findings by status, compare the last accepted and current lines side by side with the changed value highlighted, open the evidence, and confirm or dismiss. Every decision has a final "this is final" step, and dismissing needs a note.
 

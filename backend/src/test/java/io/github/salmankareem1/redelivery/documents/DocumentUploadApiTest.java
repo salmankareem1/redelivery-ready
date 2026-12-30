@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -156,6 +157,18 @@ class DocumentUploadApiTest {
         mockMvc.perform(get("/api/documents/999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("No document with id 999999"));
+    }
+
+    @Test
+    void readingIsTurnedOffUnlessEnabled() throws Exception {
+        String body = upload(engine1, "CURRENT", file("a.pdf", "application/pdf", PDF))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        int id = JsonPath.read(body, "$.id");
+
+        mockMvc.perform(post("/api/documents/{id}/read", id))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.detail").value(containsString("REDELIVERY_AI_ENABLED=true")));
+        mockMvc.perform(get("/api/documents/{id}", id)).andExpect(jsonPath("$.readingStatus").value("UPLOADED"));
     }
 
     private ResultActions upload(int assetId, String sheetKind, MockMultipartFile file) throws Exception {

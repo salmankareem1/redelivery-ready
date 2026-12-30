@@ -35,6 +35,15 @@ public class DocumentStorage {
         }
 
         public String contentType() { return contentType; }
+
+        public static Optional<FileKind> ofContentType(String contentType) {
+            for (FileKind kind : values()) {
+                if (kind.contentType.equals(contentType)) {
+                    return Optional.of(kind);
+                }
+            }
+            return Optional.empty();
+        }
         public String extension() { return extension; }
     }
 

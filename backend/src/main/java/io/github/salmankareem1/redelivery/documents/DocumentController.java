@@ -1,5 +1,7 @@
 package io.github.salmankareem1.redelivery.documents;
 
+import io.github.salmankareem1.redelivery.documents.reading.DocumentReadingService;
+import io.github.salmankareem1.redelivery.documents.reading.ExtractionView;
 import io.github.salmankareem1.redelivery.parts.SheetKind;
 import java.io.IOException;
 import java.net.URI;
@@ -16,15 +18,28 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Upload and list status-sheet documents. The uploader states whether a sheet is CURRENT or LAST_ACCEPTED;
- * that is never left to the AI. Uploaded files are only stored here: reading them is a separate step.
+ * that is never left to the AI. Reading a document is a separate, explicit request.
  */
 @RestController
 public class DocumentController {
 
     private final DocumentService service;
+    private final DocumentReadingService reading;
 
-    public DocumentController(DocumentService service) {
+    public DocumentController(DocumentService service, DocumentReadingService reading) {
         this.service = service;
+        this.reading = reading;
+    }
+
+    /** Starts reading the document with AI in the background (202). Poll the document for READ or FAILED. */
+    @PostMapping("/api/documents/{id}/read")
+    public ResponseEntity<DocumentView> read(@PathVariable Long id) {
+        return ResponseEntity.accepted().body(reading.start(id));
+    }
+
+    @GetMapping("/api/documents/{id}/extractions")
+    public List<ExtractionView> extractions(@PathVariable Long id) {
+        return reading.extractionsOf(id);
     }
 
     @PostMapping(path = "/api/assets/{assetId}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

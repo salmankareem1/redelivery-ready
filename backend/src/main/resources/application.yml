@@ -27,6 +27,13 @@ redelivery:
     # Uploaded files are kept here, named by their SHA-256. Not part of the repository.
     storage-dir: ${DOCUMENT_STORAGE_DIR:./data/documents}
     max-bytes: 20971520        # 20 MB
+  reading:
+    # Off unless turned on: reading sends the file to Anthropic's API and costs money. Synthetic documents only.
+    enabled: ${REDELIVERY_AI_ENABLED:false}
+    model: ${REDELIVERY_AI_MODEL:claude-opus-5-5}
+    effort: ${REDELIVERY_AI_EFFORT:high}
+    # Lines the reader is less sure of than this go to NEEDS_REVIEW
+    min-confidence: 0.90
 
 management:
   endpoints:
