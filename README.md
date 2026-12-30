@@ -67,6 +67,12 @@ Frontend tests use Vitest and React Testing Library with a fake API, so no backe
 
 `mvn test` also generates the synthetic LLP status-sheet documents the AI extraction will be measured against, into `backend/target/synthetic-documents/` (52 documents, each with a `<file>.expected.json` answer file). They are built from the seed data in two layouts of this project's own design: clean PDFs, degraded image-only scans (PDF and JPEG), a table split across two pages, and a hand-written correction. Every page is marked as a fictional test document. To write them elsewhere: `mvn test -Dtest=SyntheticDocumentsTest -Dsynthetic.out=<folder>`.
 
+### Reading evaluation
+
+`mvn test -Pevaluation` scores saved AI readings of the 52 synthetic documents against their answer files, after the app's own validator, and writes a report to `docs/evaluation/<run>.md`. Each field is **correct**, **caught** (wrong, but flagged for review) or **silent** (wrong and not flagged). It never calls the API: it replays answers saved under `backend/src/test/resources/recorded/<run>/` (choose with `-Devaluation.run=<run>`). Normal `mvn test` skips it.
+
+The only run so far, [`proxy-2026-12-30`](docs/evaluation/proxy-2026-12-30.md), is a **free stand-in, not a measurement of the app**. Claude read each document in a Claude Code session and wrote the answers by hand, without the app's API call, schema or effort setting. That session also built the documents, so it wasn't an independent reader. Result: 2600 of 2600 fields correct, 0 silent errors, all 3 hand corrections flagged, and 1 cautious flag on a value that was actually right. The real measurement (the app's `ClaudeSheetReader` through the API) is postponed because it costs money.
+
 ## What works so far
 
 - **Data model** (Flyway `V2__llp_model.sql`): aircraft, assets (engines, landing gear, APU), documents, LLP status sheets, LLP lines, life limits (cycles, hours, landings or calendar days; several per part) and findings. Seed data: 3 fictional aircraft, 6 fictional engines, a last accepted and a current sheet per engine, with 3 planted discrepancies.

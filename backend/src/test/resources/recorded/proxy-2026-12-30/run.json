@@ -1,0 +1,11 @@
+{
+  "name": "proxy-2026-12-30",
+  "reader": "Proxy: Claude Opus 5.5 inside a Claude Code session, reading each document as an image through the file viewer and writing the JSON by hand. Not the app's ClaudeSheetReader: no API call, no structured-output schema, no effort setting.",
+  "date": "2026-12-30",
+  "promptVersion": "llp-status-sheet-v1 (followed as instructions, not sent as a system prompt)",
+  "notes": [
+    "This is a free stand-in, not a measurement of the app. The real run (ClaudeSheetReader through the API) has not been done because it costs money.",
+    "The reader is not independent: the same session built the synthetic documents and has seen the seed data. The answer files were not opened while reading, but prior knowledge may still have helped.",
+    "Useful for: checking the prompt, the JSON format, the validator and the pass bar against real readings, and spotting which traps look risky."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "header": {
+    "engineSerialNumber": "ESN-DEMO-006",
+    "engineModel": "DEMO-ENG-A",
+    "asOfDate": "2025-06-30",
+    "engineTsn": "19386.5",
+    "engineCsn": "10150",
+    "thrustRating": "DEMO-27K"
+  },
+  "lines": [
+    {
+      "page": 1,
+      "row": 1,
+      "partNumber": "DEMO-FAN-D1",
+      "serialNumber": "SN-DEMO-006-1",
+      "description": "Fan disk",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "10150",
+          "remaining": "19850",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.99,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 2,
+      "partNumber": "DEMO-HPC-S12",
+      "serialNumber": "SN-DEMO-006-2",
+      "description": "HPC stage 1-2 spool",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "2150",
+          "remaining": "17850",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.99,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 3,
+      "partNumber": "DEMO-HPT-D1",
+      "serialNumber": "SN-DEMO-006-3",
+      "description": "HPT stage 1 disk",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "2150",
+          "remaining": "17850",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.99,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 4,
+      "partNumber": "DEMO-LPT-D1",
+      "serialNumber": "SN-DEMO-006-4",
+      "description": "LPT stage 1 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "10150",
+          "remaining": "14850",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.99,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 5,
+      "partNumber": "DEMO-LPT-SH",
+      "serialNumber": "SN-DEMO-006-5",
+      "description": "LPT shaft",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "10150",
+          "remaining": "14850",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.99,
+      "note": ""
+    }
+  ],
+  "readingNotes": []
+}
