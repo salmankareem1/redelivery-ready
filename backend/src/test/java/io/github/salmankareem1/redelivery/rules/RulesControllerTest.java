@@ -34,14 +34,14 @@ class RulesControllerTest {
         when(aircraft.getId()).thenReturn(1L);
         Asset eng1 = asset(10L, "ESN-DEMO-001", AssetPosition.ENG1);
         Asset eng2 = asset(11L, "ESN-DEMO-002", AssetPosition.ENG2);
-        when(aircraftRepository.findByMsn("9001")).thenReturn(Optional.of(aircraft));
+        when(aircraftRepository.findByMsn("DEMO-9001")).thenReturn(Optional.of(aircraft));
         when(assetRepository.findByAircraftIdOrderByPositionAsc(1L)).thenReturn(List.of(eng1, eng2));
         when(engine.run(10L)).thenReturn(new RunSummary(10L, 1, 2, null));
         when(engine.run(11L)).thenReturn(new RunSummary(11L, 0, 0, "No accepted CURRENT status sheet to check"));
 
-        mockMvc.perform(post("/api/aircraft/9001/rules/run"))
+        mockMvc.perform(post("/api/aircraft/DEMO-9001/rules/run"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.msn").value("9001"))
+                .andExpect(jsonPath("$.msn").value("DEMO-9001"))
                 .andExpect(jsonPath("$.created").value(1))
                 .andExpect(jsonPath("$.alreadyKnown").value(2))
                 .andExpect(jsonPath("$.assets[0].assetSerialNumber").value("ESN-DEMO-001"))

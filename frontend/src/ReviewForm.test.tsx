@@ -7,10 +7,10 @@ import { AIRCRAFT, fakeApi, finding, ok } from './test/fakeApi.ts'
 function setup(review: Parameters<typeof fakeApi>[0] = {}) {
   const api = fakeApi({
     'GET /api/aircraft': ok(AIRCRAFT),
-    'GET /api/aircraft/9001/findings': ok([finding()]),
+    'GET /api/aircraft/DEMO-9001/findings': ok([finding()]),
     ...review,
   })
-  render(<AircraftPage msn="9001" />)
+  render(<AircraftPage msn="DEMO-9001" />)
   return api
 }
 
@@ -37,7 +37,7 @@ describe('Reviewing a finding', () => {
         body: { reviewedBy: 'test.reviewer', reviewerRole: 'Records specialist', note: '' },
       },
     ])
-    expect(api.calls.filter((c) => c.url === '/api/aircraft/9001/findings')).toHaveLength(2)
+    expect(api.calls.filter((c) => c.url === '/api/aircraft/DEMO-9001/findings')).toHaveLength(2)
     expect(localStorage.getItem('redelivery.reviewer.name')).toBe('test.reviewer')
   })
 

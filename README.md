@@ -117,7 +117,7 @@ A decision is final: reviewing a finding twice returns `409 Conflict`. There is 
 
   To turn reading on locally: sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`), then start the backend with `REDELIVERY_AI_ENABLED=true`. Optional: `REDELIVERY_AI_MODEL`, `REDELIVERY_AI_EFFORT` (default `high`).
 
-- **Findings page** (frontend): select an aircraft in the portfolio to open its page (`#/aircraft/9001`). Run the checks, filter findings by status, compare the last accepted and current lines side by side with the changed value highlighted, open the evidence, and confirm or dismiss. Every decision has a final "this is final" step, and dismissing needs a note.
+- **Findings page** (frontend): select an aircraft in the portfolio to open its page (`#/aircraft/DEMO-9001`). Run the checks, filter findings by status, compare the last accepted and current lines side by side with the changed value highlighted, open the evidence, and confirm or dismiss. Every decision has a final "this is final" step, and dismissing needs a note.
 
 > **No sign-in yet.** The reviewer's name is typed into the request and is not checked. Before this is used by anyone else, it must come from a signed-in user.
 

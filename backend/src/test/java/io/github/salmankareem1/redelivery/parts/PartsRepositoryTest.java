@@ -39,8 +39,16 @@ class PartsRepositoryTest {
     }
 
     @Test
+    void seedAircraftSerialNumbersAreObviouslyFictional() {
+        // Real Airbus MSNs are purely numeric; synthetic-data rule: never one that could be real (V5).
+        assertThat(aircraftRepository.findAll()).extracting(Aircraft::getMsn)
+                .containsExactlyInAnyOrder("DEMO-9001", "DEMO-9002", "DEMO-9003")
+                .allSatisfy(msn -> assertThat(msn).doesNotContainPattern("^\\d+$"));
+    }
+
+    @Test
     void aircraftHasColumnsAddedByV2() {
-        Aircraft aircraft = aircraftRepository.findByMsn("9002").orElseThrow();
+        Aircraft aircraft = aircraftRepository.findByMsn("DEMO-9002").orElseThrow();
 
         assertThat(aircraft.getModel()).isEqualTo("A320-200");
         assertThat(aircraft.getYearOfManufacture()).isEqualTo(2014);
@@ -51,7 +59,7 @@ class PartsRepositoryTest {
 
     @Test
     void findsAnAircraftsEnginesInPositionOrder() {
-        Aircraft aircraft = aircraftRepository.findByMsn("9001").orElseThrow();
+        Aircraft aircraft = aircraftRepository.findByMsn("DEMO-9001").orElseThrow();
 
         List<Asset> engines = assetRepository.findByAircraftIdOrderByPositionAsc(aircraft.getId());
 
@@ -232,7 +240,7 @@ class PartsRepositoryTest {
 
     @Test
     void rejectsAnEngineInALandingGearPosition() {
-        Aircraft aircraft = aircraftRepository.findByMsn("9003").orElseThrow();
+        Aircraft aircraft = aircraftRepository.findByMsn("DEMO-9003").orElseThrow();
 
         assertThatThrownBy(() -> assetRepository.saveAndFlush(new Asset(aircraft, AssetType.ENGINE,
                 AssetPosition.NLG, "Demo Engine Works", "DEMO-ENG-A", null, "ESN-DEMO-WRONG", null)))
@@ -241,7 +249,7 @@ class PartsRepositoryTest {
 
     @Test
     void rejectsASecondAssetInAnOccupiedPosition() {
-        Aircraft aircraft = aircraftRepository.findByMsn("9001").orElseThrow();   // ENG1 is ESN-DEMO-001
+        Aircraft aircraft = aircraftRepository.findByMsn("DEMO-9001").orElseThrow();   // ENG1 is ESN-DEMO-001
 
         assertThatThrownBy(() -> assetRepository.saveAndFlush(new Asset(aircraft, AssetType.ENGINE,
                 AssetPosition.ENG1, "Demo Engine Works", "DEMO-ENG-A", null, "ESN-DEMO-EXTRA", null)))

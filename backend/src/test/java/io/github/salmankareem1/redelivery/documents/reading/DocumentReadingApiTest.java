@@ -160,7 +160,7 @@ class DocumentReadingApiTest {
                 l.partNumber(), "SN-DEMO-001-3", l.description(), l.module(), l.limits(), l.confidence(), l.note()))));
         mockMvc.perform(post("/api/documents/{id}/read", id)).andExpect(status().isAccepted());
 
-        mockMvc.perform(post("/api/aircraft/9001/rules/run"))
+        mockMvc.perform(post("/api/aircraft/DEMO-9001/rules/run"))
                 .andExpect(jsonPath("$.created").value(1));
         String flaggedSerial = tx.execute(s -> findingRepository.findAll().get(0).getCurrentLlpRecord().getSerialNumber());
         assertThat(findingRepository.count()).isEqualTo(1);
@@ -274,7 +274,7 @@ class DocumentReadingApiTest {
 
     /** Uploads a distinct small "PDF" for ESN-DEMO-001 as its CURRENT sheet. The fake reader ignores the bytes. */
     private long upload() throws Exception {
-        String assets = mockMvc.perform(get("/api/aircraft/9001/assets")).andReturn().getResponse().getContentAsString();
+        String assets = mockMvc.perform(get("/api/aircraft/DEMO-9001/assets")).andReturn().getResponse().getContentAsString();
         int engine = JsonPath.read(assets, "$[0].id");
         byte[] pdf = ("%PDF-1.4 synthetic " + (++uploads) + " " + System.nanoTime()).getBytes(StandardCharsets.US_ASCII);
         String body = mockMvc.perform(multipart("/api/assets/{id}/documents", engine)

@@ -37,7 +37,7 @@ class FindingRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        aircraft = aircraftRepository.findByMsn("9001").orElseThrow();
+        aircraft = aircraftRepository.findByMsn("DEMO-9001").orElseThrow();
         engine = assetRepository.findByAssetTypeAndSerialNumber(AssetType.ENGINE, "ESN-DEMO-001").orElseThrow();
         currentLine = hptDisk(SheetKind.CURRENT);
         acceptedLine = hptDisk(SheetKind.LAST_ACCEPTED);
@@ -137,8 +137,8 @@ class FindingRepositoryTest {
 
     @Test
     void listsNoOpenFindingsForAnAircraftWithoutAny() {
-        findingRepository.saveAndFlush(swappedPartFinding("fp-1"));   // on 9001
-        Aircraft other = aircraftRepository.findByMsn("9003").orElseThrow();
+        findingRepository.saveAndFlush(swappedPartFinding("fp-1"));   // on DEMO-9001
+        Aircraft other = aircraftRepository.findByMsn("DEMO-9003").orElseThrow();
 
         assertThat(findingRepository.findByAircraftIdAndStatusOrderByCreatedAtAsc(other.getId(), FindingStatus.OPEN))
                 .isEmpty();

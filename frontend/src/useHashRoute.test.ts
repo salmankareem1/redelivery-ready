@@ -4,7 +4,7 @@ import { evidenceLabel, ruleName } from './labels.ts'
 
 describe('parseHash', () => {
   it('reads an aircraft page', () => {
-    expect(parseHash('#/aircraft/9001')).toEqual({ page: 'aircraft', msn: '9001' })
+    expect(parseHash('#/aircraft/DEMO-9001')).toEqual({ page: 'aircraft', msn: 'DEMO-9001' })
   })
 
   it('round-trips an MSN that needs encoding', () => {
@@ -15,7 +15,7 @@ describe('parseHash', () => {
     expect(parseHash('')).toEqual({ page: 'portfolio' })
     expect(parseHash('#/')).toEqual({ page: 'portfolio' })
     expect(parseHash('#/aircraft/')).toEqual({ page: 'portfolio' })
-    expect(parseHash('#/aircraft/9001/extra')).toEqual({ page: 'portfolio' })
+    expect(parseHash('#/aircraft/DEMO-9001/extra')).toEqual({ page: 'portfolio' })
   })
 })
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 export type Route = { page: 'portfolio' } | { page: 'aircraft'; msn: string }
 
-/** Reads the route from the URL hash, e.g. #/aircraft/9001, so links and the back button work. */
+/** Reads the route from the URL hash, e.g. #/aircraft/DEMO-9001, so links and the back button work. */
 export function parseHash(hash: string): Route {
   const match = /^#\/aircraft\/([^/]+)$/.exec(hash)
   return match ? { page: 'aircraft', msn: decodeURIComponent(match[1]) } : { page: 'portfolio' }

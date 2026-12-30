@@ -53,7 +53,7 @@ class DocumentUploadApiTest {
 
     @BeforeEach
     void findEngine() throws Exception {
-        String assets = mockMvc.perform(get("/api/aircraft/9001/assets"))
+        String assets = mockMvc.perform(get("/api/aircraft/DEMO-9001/assets"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].position").value("ENG1"))

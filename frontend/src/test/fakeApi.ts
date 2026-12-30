@@ -6,7 +6,7 @@ import type { Aircraft, Finding } from '../api.ts'
 export const AIRCRAFT: Aircraft[] = [
   {
     id: 1,
-    msn: '9001',
+    msn: 'DEMO-9001',
     model: 'A320-200',
     manufacturer: 'Airbus',
     lessee: 'Atlantic Example Air',
@@ -21,7 +21,7 @@ export function finding(overrides: Partial<Finding> = {}): Finding {
     severity: 'WARNING',
     status: 'OPEN',
     message: 'Part DEMO-HPT-D1 has serial SN-DEMO-777-3 on the current sheet but SN-DEMO-001-3 on the last accepted sheet.',
-    aircraftMsn: '9001',
+    aircraftMsn: 'DEMO-9001',
     assetSerialNumber: 'ESN-DEMO-001',
     assetPosition: 'ENG1',
     current: { id: 11, partNumber: 'DEMO-HPT-D1', serialNumber: 'SN-DEMO-777-3', module: 'HPT', sheetDate: '2026-11-30' },

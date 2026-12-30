@@ -31,7 +31,7 @@ class FindingControllerTest {
 
     private static FindingView view(FindingStatus status, String reviewedBy) {
         return new FindingView(7L, "LLP_SERIAL_CHANGED", Severity.WARNING, status, "Serial changed",
-                "9001", "ESN-DEMO-001", "ENG1",
+                "DEMO-9001", "ESN-DEMO-001", "ENG1",
                 new FindingView.LineView(11L, "DEMO-HPT-D1", "SN-DEMO-777-3", "HPT", LocalDate.of(2026, 11, 30)),
                 new FindingView.LineView(3L, "DEMO-HPT-D1", "SN-DEMO-001-3", "HPT", LocalDate.of(2025, 6, 30)),
                 Map.of("currentSerialNumber", "SN-DEMO-777-3"), Instant.parse("2026-12-30T10:00:00Z"),
@@ -43,9 +43,9 @@ class FindingControllerTest {
 
     @Test
     void listsAnAircraftsFindings() throws Exception {
-        when(service.listForAircraft("9001", null)).thenReturn(List.of(view(FindingStatus.OPEN, null)));
+        when(service.listForAircraft("DEMO-9001", null)).thenReturn(List.of(view(FindingStatus.OPEN, null)));
 
-        mockMvc.perform(get("/api/aircraft/9001/findings"))
+        mockMvc.perform(get("/api/aircraft/DEMO-9001/findings"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].ruleCode").value("LLP_SERIAL_CHANGED"))
                 .andExpect(jsonPath("$[0].severity").value("WARNING"))
@@ -57,16 +57,16 @@ class FindingControllerTest {
 
     @Test
     void passesTheStatusFilterThrough() throws Exception {
-        when(service.listForAircraft("9001", FindingStatus.OPEN)).thenReturn(List.of());
+        when(service.listForAircraft("DEMO-9001", FindingStatus.OPEN)).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/aircraft/9001/findings").param("status", "OPEN"))
+        mockMvc.perform(get("/api/aircraft/DEMO-9001/findings").param("status", "OPEN"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
     }
 
     @Test
     void rejectsAnUnknownStatus() throws Exception {
-        mockMvc.perform(get("/api/aircraft/9001/findings").param("status", "CLOSED"))
+        mockMvc.perform(get("/api/aircraft/DEMO-9001/findings").param("status", "CLOSED"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(service);
     }

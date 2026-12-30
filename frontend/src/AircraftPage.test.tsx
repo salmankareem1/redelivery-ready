@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest'
 import AircraftPage from './AircraftPage.tsx'
 import { AIRCRAFT, fakeApi, finding, ok } from './test/fakeApi.ts'
 
-const FINDINGS = '/api/aircraft/9001/findings'
+const FINDINGS = '/api/aircraft/DEMO-9001/findings'
 
 function setup(findings: ReturnType<typeof finding>[], extra: Parameters<typeof fakeApi>[0] = {}) {
   const api = fakeApi({ 'GET /api/aircraft': ok(AIRCRAFT), [`GET ${FINDINGS}`]: ok(findings), ...extra })
-  render(<AircraftPage msn="9001" />)
+  render(<AircraftPage msn="DEMO-9001" />)
   return api
 }
 
@@ -89,8 +89,8 @@ describe('AircraftPage', () => {
 
   it('runs the checks, reports per engine, and reloads the findings', async () => {
     const api = setup([], {
-      'POST /api/aircraft/9001/rules/run': ok({
-        msn: '9001',
+      'POST /api/aircraft/DEMO-9001/rules/run': ok({
+        msn: 'DEMO-9001',
         created: 1,
         alreadyKnown: 0,
         assets: [
