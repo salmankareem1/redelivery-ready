@@ -5,6 +5,18 @@ An open-source learning project: a tool that reads aircraft life-limited part (L
 > **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload, AI extraction with Java validation, and the screen where a person accepts or rejects each reading are built and tested with fake and saved AI answers; it has not yet been run against the real API or measured.
 > **Data:** everything in this repository is synthetic. No real lessor, lessee, aircraft or maintenance records are used.
 
+## What it looks like
+
+**A person checks what the AI read.** The original scan is on the left and the values read from it are on the right. Here the remaining cycles on row 2 were corrected by hand, so the line is flagged and the sheet can't be accepted until someone ticks that they checked it.
+
+![Review page: a scanned status sheet next to the values read from it, with row 2 highlighted because of a hand-written correction](docs/screenshots/review-sheet.png)
+
+**The rules compare the sheet with the last one the lessor accepted.** Here a turbine disk has a different serial number, and the finding lists the documents needed to support the change.
+
+![Findings page for aircraft DEMO-9001: a critical "Serial number changed" finding comparing the last accepted sheet with the current one](docs/screenshots/findings.png)
+
+Both are from the [free demo](#free-demo-of-the-ai-reading-and-review), which replays saved readings of fictional documents instead of calling the AI.
+
 ## The problem
 
 When a leased aircraft goes back to its owner, the lessor reviews its technical records first. Records for life-limited parts (engines, landing gear, APU) are a frequent source of delay and dispute. Comparing a lessee's current LLP status sheet against the last status the lessor accepted is slow, manual work.
