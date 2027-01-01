@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type AircraftRisk, type RiskLevel } from './api.ts'
+import { daysText } from './labels.ts'
+import ReviewFirst from './ReviewFirst.tsx'
 import { aircraftHref } from './useHashRoute.ts'
 
 const LEVEL_NAMES: Record<Exclude<RiskLevel, 'NONE'>, string> = { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' }
@@ -60,6 +62,8 @@ export default function PortfolioPage() {
           </p>
         </>
       )}
+
+      <ReviewFirst />
     </>
   )
 }
@@ -95,10 +99,4 @@ function Why({ risk }: { risk: AircraftRisk }) {
       )}
     </ul>
   )
-}
-
-function daysText(days: number): string {
-  if (days === 0) return 'due today'
-  const length = Math.abs(days) === 1 ? '1 day' : `${Math.abs(days)} days`
-  return days < 0 ? `${length} overdue` : `in ${length}`
 }

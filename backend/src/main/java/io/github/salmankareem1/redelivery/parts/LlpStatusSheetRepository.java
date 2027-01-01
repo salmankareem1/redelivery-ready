@@ -17,6 +17,9 @@ public interface LlpStatusSheetRepository extends JpaRepository<LlpStatusSheet, 
     Optional<LlpStatusSheet> findFirstByAssetIdAndSheetKindAndReviewStatusOrderByAsOfDateDescIdDesc(
             Long assetId, SheetKind sheetKind, SheetReviewStatus reviewStatus);
 
+    /** Every sheet in a review state, e.g. all those waiting for a person. */
+    List<LlpStatusSheet> findByReviewStatusOrderByIdAsc(SheetReviewStatus reviewStatus);
+
     List<LlpStatusSheet> findByAssetIdOrderByAsOfDateAsc(Long assetId);
 
     /** The latest sheet read from a document; there is more than one if an earlier reading was rejected. */

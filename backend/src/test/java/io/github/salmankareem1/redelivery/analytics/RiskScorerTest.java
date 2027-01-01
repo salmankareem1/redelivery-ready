@@ -24,7 +24,7 @@ class RiskScorerTest {
     static final RiskPolicy POLICY = policy(20, 5);
 
     private static RiskPolicy policy(int critical, int warning) {
-        return new RiskPolicy(new Points(critical, warning), new Points(30, 10),
+        return new RiskPolicy(new Points(critical, warning), new Points(30, 10), 20,
                 List.of(band(90, "3"), band(180, "2"), band(365, "1.5")), BigDecimal.ONE,
                 new BigDecimal("40"), new BigDecimal("15"));
     }
@@ -99,12 +99,12 @@ class RiskScorerTest {
         assertThatThrownBy(() -> with(List.of(band(180, "3"), band(90, "2")), "40"))
                 .hasMessageContaining("nearest first");
         assertThatThrownBy(() -> with(List.of(band(90, "3")), "15")).hasMessageContaining("high-from");
-        assertThatThrownBy(() -> new RiskPolicy(null, null, null, null, null, null))
+        assertThatThrownBy(() -> new RiskPolicy(null, null, 20, null, null, null, null))
                 .hasMessageContaining("every redelivery.risk setting");
     }
 
     private static RiskPolicy with(List<Band> bands, String highFrom) {
-        return new RiskPolicy(POLICY.open(), POLICY.confirmed(), bands, BigDecimal.ONE, new BigDecimal(highFrom),
+        return new RiskPolicy(POLICY.open(), POLICY.confirmed(), 20, bands, BigDecimal.ONE, new BigDecimal(highFrom),
                 POLICY.mediumFrom());
     }
 }

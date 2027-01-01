@@ -8,6 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.github.salmankareem1.redelivery.TestcontainersConfiguration;
+import io.github.salmankareem1.redelivery.documents.Document;
+import io.github.salmankareem1.redelivery.documents.DocumentRepository;
+import io.github.salmankareem1.redelivery.documents.Extraction;
+import io.github.salmankareem1.redelivery.documents.ExtractionRepository;
 import io.github.salmankareem1.redelivery.findings.Finding;
 import io.github.salmankareem1.redelivery.findings.FindingRepository;
 import io.github.salmankareem1.redelivery.parts.Asset;
@@ -52,13 +56,23 @@ class RiskApiTest {
     @Autowired private FindingRepository findings;
     @Autowired private AssetRepository assets;
     @Autowired private LlpStatusSheetRepository sheets;
+    @Autowired private DocumentRepository documents;
+    @Autowired private ExtractionRepository extractions;
     private Long addedSheet;
+    private Document addedDocument;
+    private Extraction addedExtraction;
 
     @AfterEach
     void cleanUp() {
         findings.deleteAll();
         if (addedSheet != null) {
             sheets.deleteById(addedSheet);
+        }
+        if (addedExtraction != null) {
+            extractions.delete(addedExtraction);
+        }
+        if (addedDocument != null) {
+            documents.delete(addedDocument);
         }
     }
 
@@ -116,6 +130,32 @@ class RiskApiTest {
                 .andExpect(jsonPath("$[*].score", contains(45.0, 5, 0)))
                 .andExpect(jsonPath("$[2].level").value("NONE"))
                 .andExpect(jsonPath("$[2].gaps").isEmpty());
+    }
+
+    @Test
+    void theReviewListHasWaitingSheetsAndUndecidedFindings() throws Exception {
+        mockMvc.perform(get("/api/portfolio/reviews")).andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+        runChecks();
+        review("DEMO-LPT-D1", "confirm");       // decided, so no longer on the list
+        Asset engine = assets.findByAssetTypeAndSerialNumber(AssetType.ENGINE, "ESN-DEMO-001").orElseThrow();
+        addedDocument = documents.save(Document.llpStatusSheet(engine, SheetKind.CURRENT, "newer.pdf",
+                "application/pdf", "f".repeat(64), "ff/newer.pdf", 10));
+        addedExtraction = extractions.save(new Extraction(addedDocument, "test-model", null, "test"));
+        addedSheet = sheets.save(LlpStatusSheet.fromExtraction(engine, addedDocument.getId(), addedExtraction.getId(),
+                LocalDate.of(2026, 12, 20), SheetKind.CURRENT, null, null, null)).getId();
+
+        mockMvc.perform(get("/api/portfolio/reviews"))
+                .andExpect(jsonPath("$[*].kind", contains("SHEET", "FINDING", "FINDING")))
+                .andExpect(jsonPath("$[*].msn", contains("DEMO-9001", "DEMO-9001", "DEMO-9003")))
+                .andExpect(jsonPath("$[*].urgency", contains(40, 40, 5)))
+                .andExpect(jsonPath("$[0].documentId").value(addedDocument.getId()))
+                .andExpect(jsonPath("$[0].sheetKind").value("CURRENT"))
+                .andExpect(jsonPath("$[0].sheetDate").value("2026-12-20"))
+                .andExpect(jsonPath("$[0].assetSerialNumber").value("ESN-DEMO-001"))
+                .andExpect(jsonPath("$[1].severity").value("CRITICAL"))
+                .andExpect(jsonPath("$[1].ruleCode").value("LLP_SERIAL_CHANGED"))
+                .andExpect(jsonPath("$[1].partNumber").value("DEMO-HPT-D1"))
+                .andExpect(jsonPath("$[1].daysToReturn").value(180));
     }
 
     @Test

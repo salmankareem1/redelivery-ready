@@ -23,7 +23,7 @@ function risk(overrides: Partial<AircraftRisk> = {}): AircraftRisk {
 const CLEAR: Partial<AircraftRisk> = { score: 0, level: 'NONE', reasons: [] }
 
 function setup(...aircraft: AircraftRisk[]) {
-  fakeApi({ 'GET /api/portfolio/risk': ok(aircraft) })
+  fakeApi({ 'GET /api/portfolio/risk': ok(aircraft), 'GET /api/portfolio/reviews': ok([]) })
   render(<PortfolioPage />)
 }
 
@@ -88,7 +88,10 @@ describe('PortfolioPage', () => {
   })
 
   it('shows an error instead of an empty list', async () => {
-    fakeApi({ 'GET /api/portfolio/risk': () => ({ status: 500, body: { detail: 'Database is down' } }) })
+    fakeApi({
+      'GET /api/portfolio/risk': () => ({ status: 500, body: { detail: 'Database is down' } }),
+      'GET /api/portfolio/reviews': ok([]),
+    })
     render(<PortfolioPage />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Database is down')

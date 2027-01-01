@@ -2,7 +2,7 @@
 
 An open-source learning project: a tool that reads aircraft life-limited part (LLP) records, checks them against rules, and helps a lessor see which lease returns are at risk and what that could cost.
 
-> **Status:** In active development. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload, AI extraction with Java validation, and the screen where a person accepts or rejects each reading are built and tested with fake and saved AI answers; it has not yet been run against the real API or measured. Decide stage: the priority score is built; cost of delay and a review-first list are not.
+> **Status:** In active development. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload, AI extraction with Java validation, and the screen where a person accepts or rejects each reading are built and tested with fake and saved AI answers; it has not yet been run against the real API or measured. Decide stage: the priority score and the review-first list are built; cost of delay is not.
 > **Data:** everything in this repository is synthetic. No real lessor, lessee, aircraft or maintenance records are used.
 
 ## What it looks like
@@ -15,9 +15,9 @@ An open-source learning project: a tool that reads aircraft life-limited part (L
 
 ![Findings page for aircraft DEMO-9001: a critical "Serial number changed" finding comparing the last accepted sheet with the current one](docs/screenshots/findings.png)
 
-**The portfolio page shows which aircraft to look at first, and why.**
+**The portfolio page shows which aircraft to look at first, and why.** Below that, one list across all aircraft shows the decisions waiting for a person, most urgent first.
 
-![Portfolio page: three aircraft ranked High, Medium and Low, each with the findings and days to return behind its score](docs/screenshots/portfolio.png)
+![Portfolio page: three aircraft ranked High, Medium and Low, each with the findings and days to return behind its score, above a list of four decisions to make](docs/screenshots/portfolio.png)
 
 All three are from the [free demo](#free-demo-of-the-ai-reading-and-review), which replays saved readings of fictional documents instead of calling the AI.
 
@@ -143,6 +143,7 @@ Severities for the serial and cycle rules follow `docs/questions.md` Q17 and Q20
 | Endpoint | What it does |
 |---|---|
 | `GET /api/portfolio/risk` | Every aircraft with its priority score, the reasons for it and what could not be assessed, most urgent first. |
+| `GET /api/portfolio/reviews` | Everything waiting for a person: sheets to review and open findings, most urgent first. |
 | `POST /api/aircraft/{msn}/rules/run` | Runs the rules on every engine fitted to the aircraft. Safe to repeat: known findings are not saved again. |
 | `GET /api/aircraft/{msn}/findings?status=OPEN` | The aircraft's findings, most severe first. `status` is optional (`OPEN`, `CONFIRMED`, `DISMISSED`). |
 | `POST /api/findings/{id}/confirm` | A reviewer agrees the finding is real. Body: `{"reviewedBy": "...", "reviewerRole": "...", "note": "..."}` |
@@ -191,6 +192,10 @@ The multiplier is ×3 up to 90 days before the return (or overdue), ×2 up to 18
 - **It ranks aircraft; it is not a probability of delay,** and it covers only the life-limited parts on record.
 - **Unknown never looks safe.** An aircraft shows "Not fully assessed" when an engine has no accepted current sheet, nothing to compare it with, or discrepancies nobody has raised yet.
 - **Findings from older sheets stop counting** once a newer sheet is accepted and they no longer apply to it. The page says how many were left out.
+
+### Review first
+
+The portfolio page also lists every sheet waiting for review and every open finding, across all aircraft. Each is ranked by its own points × the same multiplier. A waiting sheet counts as an open critical finding (20 points), because nobody knows yet what it will show, and it comes before findings with the same urgency, because accepting it can replace them. It doesn't add to the aircraft's score.
 
 ## Roadmap
 

@@ -25,6 +25,18 @@ export type AircraftRisk = {
   outdatedFindings: number
 }
 
+/** One thing waiting for a person's decision: a sheet to review or a finding to confirm or dismiss. */
+export type ReviewItem = {
+  id: number
+  msn: string
+  assetSerialNumber: string | null
+  daysToReturn: number
+  urgency: number
+} & (
+  | { kind: 'SHEET'; sheetKind: SheetKind; sheetDate: string; documentId: number }
+  | { kind: 'FINDING'; severity: Severity; ruleCode: string; partNumber: string | null }
+)
+
 export type Severity = 'INFO' | 'WARNING' | 'CRITICAL'
 export type FindingStatus = 'OPEN' | 'CONFIRMED' | 'DISMISSED'
 
@@ -186,6 +198,7 @@ export const documentFileUrl = (id: number) => `/api/documents/${id}/file`
 export const api = {
   listAircraft: () => request<Aircraft[]>('/api/aircraft'),
   portfolioRisk: () => request<AircraftRisk[]>('/api/portfolio/risk'),
+  portfolioReviews: () => request<ReviewItem[]>('/api/portfolio/reviews'),
   listFindings: (msn: string) => request<Finding[]>(`/api/aircraft/${enc(msn)}/findings`),
   runRules: (msn: string) => post<RulesRun>(`/api/aircraft/${enc(msn)}/rules/run`),
   confirm: (id: number, review: Review) => post<Finding>(`/api/findings/${id}/confirm`, review),

@@ -39,6 +39,7 @@ redelivery:
     # own judgement, not an industry standard.
     open: { critical: 20, warning: 5 }
     confirmed: { critical: 30, warning: 10 }   # a person agreed it is real, and nothing marks it resolved yet
+    sheet-waiting: 20                          # orders the review-first list only; as an open critical, as it may hide one
     bands:                                     # days to return, including max-days; overdue counts as nearest
       - { max-days: 90, multiplier: 3 }
       - { max-days: 180, multiplier: 2 }

@@ -29,6 +29,13 @@ export function limitUnitName(unit: string): string {
   return unit.toLowerCase().replaceAll('_', ' ')
 }
 
+/** "in 180 days", "due today", "2 days overdue" */
+export function daysText(days: number): string {
+  if (days === 0) return 'due today'
+  const length = Math.abs(days) === 1 ? '1 day' : `${Math.abs(days)} days`
+  return days < 0 ? `${length} overdue` : `in ${length}`
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
