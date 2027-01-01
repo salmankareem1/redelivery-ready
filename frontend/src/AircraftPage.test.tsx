@@ -7,7 +7,7 @@ import { AIRCRAFT, fakeApi, finding, ok } from './test/fakeApi.ts'
 const FINDINGS = '/api/aircraft/DEMO-9001/findings'
 
 function setup(findings: ReturnType<typeof finding>[], extra: Parameters<typeof fakeApi>[0] = {}) {
-  const api = fakeApi({ 'GET /api/aircraft': ok(AIRCRAFT), [`GET ${FINDINGS}`]: ok(findings), ...extra })
+  const api = fakeApi({ 'GET /api/aircraft': ok(AIRCRAFT), [`GET ${FINDINGS}`]: ok(findings), 'GET /api/aircraft/DEMO-9001/assets': ok([]), ...extra })
   render(<AircraftPage msn="DEMO-9001" />)
   return api
 }
@@ -32,7 +32,7 @@ describe('AircraftPage', () => {
     ])
 
     await screen.findByText('Serial number changed')
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Stated remaining life does not add up',
       'Serial number changed',
     ])

@@ -20,6 +20,15 @@ export function evidenceLabel(key: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+export function sheetKindName(kind: string): string {
+  return kind === 'CURRENT' ? 'Current' : kind === 'LAST_ACCEPTED' ? 'Last accepted' : kind
+}
+
+/** "CALENDAR_DAYS" -> "calendar days" */
+export function limitUnitName(unit: string): string {
+  return unit.toLowerCase().replaceAll('_', ' ')
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }

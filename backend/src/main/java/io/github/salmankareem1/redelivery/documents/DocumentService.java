@@ -4,6 +4,7 @@ import io.github.salmankareem1.redelivery.documents.DocumentStorage.FileKind;
 import io.github.salmankareem1.redelivery.documents.DocumentStorage.StoredFile;
 import io.github.salmankareem1.redelivery.parts.Asset;
 import io.github.salmankareem1.redelivery.parts.AssetRepository;
+import io.github.salmankareem1.redelivery.parts.LlpStatusSheetRepository;
 import io.github.salmankareem1.redelivery.parts.SheetKind;
 import java.util.List;
 import java.util.Objects;
@@ -22,13 +23,16 @@ public class DocumentService {
     private final DocumentRepository documents;
     private final AssetRepository assets;
     private final DocumentStorage storage;
+    private final LlpStatusSheetRepository sheets;
     private final long maxBytes;
 
     public DocumentService(DocumentRepository documents, AssetRepository assets, DocumentStorage storage,
+                           LlpStatusSheetRepository sheets,
                            @Value("${redelivery.documents.max-bytes}") long maxBytes) {
         this.documents = documents;
         this.assets = assets;
         this.storage = storage;
+        this.sheets = sheets;
         this.maxBytes = maxBytes;
     }
 
@@ -66,12 +70,31 @@ public class DocumentService {
         if (!assets.existsById(assetId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No asset with id " + assetId);
         }
-        return documents.findByAssetIdOrderByUploadedAtDesc(assetId).stream().map(DocumentView::of).toList();
+        return documents.findByAssetIdOrderByUploadedAtDesc(assetId).stream().map(this::view).toList();
+    }
+
+    private DocumentView view(Document d) {
+        return DocumentView.of(d, sheets.findFirstByDocumentIdOrderByIdDesc(d.getId())
+                .map(s -> s.getReviewStatus().name()).orElse(null));
+    }
+
+    /** The uploaded file itself, so a reviewer can compare the reading with it. */
+    public record StoredDocument(byte[] bytes, String contentType, String fileName) {
+    }
+
+    @Transactional(readOnly = true)
+    public StoredDocument file(Long id) {
+        Document d = documents.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "No document with id " + id));
+        if (d.getStoragePath() == null || FileKind.ofContentType(d.getContentType()).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Document " + id + " has no stored file");
+        }
+        return new StoredDocument(storage.read(d.getStoragePath()), d.getContentType(), d.getFileName());
     }
 
     @Transactional(readOnly = true)
     public DocumentView get(Long id) {
-        return documents.findById(id).map(DocumentView::of)
+        return documents.findById(id).map(this::view)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No document with id " + id));
     }
 

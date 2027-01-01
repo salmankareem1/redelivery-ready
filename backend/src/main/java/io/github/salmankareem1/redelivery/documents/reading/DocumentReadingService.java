@@ -95,9 +95,13 @@ public class DocumentReadingService {
             if (doc.getReadingStatus() == ReadingStatus.READING) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Document " + documentId + " is already being read");
             }
-            if (doc.getReadingStatus() == ReadingStatus.READ) {
+            // A rejected reading may be tried again; the rejected sheet stays on record. Anything else is final.
+            SheetReviewStatus review = sheets.findFirstByDocumentIdOrderByIdDesc(documentId)
+                    .map(LlpStatusSheet::getReviewStatus).orElse(null);
+            if (doc.getReadingStatus() == ReadingStatus.READ && review != SheetReviewStatus.REJECTED) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Document " + documentId
-                        + " has already been read; its sheet is waiting for review");
+                        + " has already been read; its sheet is "
+                        + (review == SheetReviewStatus.ACCEPTED ? "accepted" : "waiting for review"));
             }
             doc.markReading();
             Extraction extraction = extractions.save(

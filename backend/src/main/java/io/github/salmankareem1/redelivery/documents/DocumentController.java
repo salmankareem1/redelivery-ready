@@ -5,7 +5,10 @@ import io.github.salmankareem1.redelivery.documents.reading.ExtractionView;
 import io.github.salmankareem1.redelivery.parts.SheetKind;
 import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -53,6 +56,21 @@ public class DocumentController {
     @GetMapping("/api/assets/{assetId}/documents")
     public List<DocumentView> list(@PathVariable Long assetId) {
         return service.listForAsset(assetId);
+    }
+
+    /**
+     * The original file, shown inline. The content type was decided from the file's own bytes at upload (PDF, JPEG
+     * or PNG only), and the browser is told not to guess another one.
+     */
+    @GetMapping("/api/documents/{id}/file")
+    public ResponseEntity<byte[]> file(@PathVariable Long id) {
+        DocumentService.StoredDocument f = service.file(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(f.contentType()))
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
+                        .filename(f.fileName(), StandardCharsets.UTF_8).build().toString())
+                .body(f.bytes());
     }
 
     @GetMapping("/api/documents/{id}")

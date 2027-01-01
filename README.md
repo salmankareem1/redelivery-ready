@@ -2,7 +2,7 @@
 
 An open-source learning project: a tool that reads aircraft life-limited part (LLP) records, checks them against rules, and helps a lessor see which lease returns are at risk and what that could cost.
 
-> **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload and AI extraction with Java validation are built and tested with fake AI answers; it has not yet been run against the real API or measured.
+> **Status:** Day 3 of a 30-day build. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload, AI extraction with Java validation, and the screen where a person accepts or rejects each reading are built and tested with fake and saved AI answers; it has not yet been run against the real API or measured.
 > **Data:** everything in this repository is synthetic. No real lessor, lessee, aircraft or maintenance records are used.
 
 ## The problem
@@ -46,6 +46,15 @@ npm run dev
 Or run the database and backend together with `docker compose up --build`.
 
 **Port 5433:** the database container is published on host port **5433**, not the usual 5432, so it doesn't clash with a PostgreSQL installed directly on your machine. The backend connects to `jdbc:postgresql://localhost:5433/redelivery` by default; override it with the `DB_URL` environment variable. Inside Docker Compose the backend still uses `db:5432`.
+
+### Free demo of the AI reading and review
+
+```bash
+cd backend
+mvn spring-boot:test-run
+```
+
+Runs the real application with a throwaway database and **saved readings** of the synthetic documents: no API key, no API calls, no cost. Start the frontend as above, open DEMO-9001 and upload files from `backend/target/demo-documents/`. `ESN-DEMO-001-CURRENT-table-scan.pdf` is misread on purpose the first time (a letter O for a zero), so you can see the checks catch it. Needs Docker and a free port 8080.
 
 ### Tests
 
@@ -127,6 +136,10 @@ A decision is final: reviewing a finding twice returns `409 Conflict`. There is 
 | `POST /api/assets/{assetId}/documents` | Upload a status sheet (multipart: `file`, `sheetKind` = `CURRENT` or `LAST_ACCEPTED`). PDF, JPEG or PNG, up to 20 MB. The type is checked from the file's content, not its name. The same file can't be uploaded twice (`409`). |
 | `GET /api/assets/{assetId}/documents`, `GET /api/documents/{id}` | List or show uploaded documents and their reading status. |
 | `POST /api/documents/{id}/read` | Read the document with Claude in the background (`202`); the document goes `READING`, then `READ` or `FAILED`. Off unless `REDELIVERY_AI_ENABLED=true` (`503` otherwise). |
+| `GET /api/documents/{id}/sheet` | The sheet that was read: every line with its checks' notes, AI confidence, source page and row |
+| `GET /api/documents/{id}/file` | The original file, to compare with |
+| `POST /api/sheets/{id}/accept` | A person accepts the sheet, so the rules can use it. Body: `{"reviewedBy": "...", "note": "...", "checkedLineIds": [...]}`. Refused (`400`) until every flagged line is listed as checked. |
+| `POST /api/sheets/{id}/reject` | A person rejects the sheet; a note is required. The rejected sheet is kept, and the document can be read again. |
 | `GET /api/documents/{id}/extractions` | Every reading attempt: model, effort, prompt version, tokens used, and the AI's answer exactly as returned (kept even if it isn't valid JSON). |
 
   Files are stored on disk under `backend/data/documents/` (set `DOCUMENT_STORAGE_DIR` to change it), named by their SHA-256; that folder is not committed. **Upload synthetic documents only**: reading sends the file to Anthropic's API.
@@ -136,6 +149,8 @@ A decision is final: reviewing a finding twice returns `409 Conflict`. There is 
   To turn reading on locally: sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`), then start the backend with `REDELIVERY_AI_ENABLED=true`. Optional: `REDELIVERY_AI_MODEL`, `REDELIVERY_AI_EFFORT` (default `high`).
 
 - **Findings page** (frontend): select an aircraft in the portfolio to open its page (`#/aircraft/DEMO-9001`). Run the checks, filter findings by status, compare the last accepted and current lines side by side with the changed value highlighted, open the evidence, and confirm or dismiss. Every decision has a final "this is final" step, and dismissing needs a note.
+
+- **Upload and review screen** (frontend): upload a status sheet on the aircraft page, have it read, then compare the original with what was read, side by side. Flagged lines are highlighted with the reason, and each must be ticked as checked before the sheet can be accepted. Values can't be edited: a wrong reading is rejected and the document read again. The rules engine only ever uses accepted sheets.
 
 > **No sign-in yet.** The reviewer's name is typed into the request and is not checked. Before this is used by anyone else, it must come from a signed-in user.
 

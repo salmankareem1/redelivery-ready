@@ -66,7 +66,7 @@ export default function FindingCard({ finding, onReviewed }: { finding: Finding;
     <article className={`card sev-${f.severity.toLowerCase()}`} aria-labelledby={titleId}>
       <header className="card-head">
         <span className={`badge sev-${f.severity.toLowerCase()}`}>{f.severity}</span>
-        <h2 id={titleId}>{ruleName(f.ruleCode)}</h2>
+        <h3 id={titleId}>{ruleName(f.ruleCode)}</h3>
         <span className="status">{f.status}</span>
       </header>
       <p className="engine">

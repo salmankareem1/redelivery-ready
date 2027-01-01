@@ -8,6 +8,7 @@ function setup(review: Parameters<typeof fakeApi>[0] = {}) {
   const api = fakeApi({
     'GET /api/aircraft': ok(AIRCRAFT),
     'GET /api/aircraft/DEMO-9001/findings': ok([finding()]),
+    'GET /api/aircraft/DEMO-9001/assets': ok([]),
     ...review,
   })
   render(<AircraftPage msn="DEMO-9001" />)

@@ -60,6 +60,70 @@ export type Review = {
   note: string
 }
 
+export type Asset = {
+  id: number
+  assetType: string
+  serialNumber: string
+  model: string | null
+  position: string | null
+}
+
+export type SheetKind = 'CURRENT' | 'LAST_ACCEPTED'
+export type SheetReviewStatus = 'AWAITING_REVIEW' | 'ACCEPTED' | 'REJECTED'
+
+export type SheetDocument = {
+  id: number
+  assetId: number
+  assetSerialNumber: string
+  sheetKind: SheetKind
+  fileName: string
+  contentType: string
+  readingStatus: 'UPLOADED' | 'READING' | 'READ' | 'FAILED'
+  errorMessage: string | null
+  uploadedAt: string
+  sheetReviewStatus: SheetReviewStatus | null
+}
+
+export type SheetLimit = {
+  unit: string
+  limit: number
+  used: number | null
+  remaining: number | null
+  startDate: string | null
+}
+
+export type SheetLine = {
+  id: number
+  partNumber: string | null
+  serialNumber: string | null
+  description: string | null
+  module: string | null
+  page: number | null
+  row: number | null
+  confidence: number | null
+  validationStatus: string
+  note: string | null
+  limits: SheetLimit[]
+}
+
+export type Sheet = {
+  id: number
+  documentId: number
+  assetSerialNumber: string
+  sheetKind: SheetKind
+  asOfDate: string
+  assetTsn: number | null
+  assetCsn: number | null
+  thrustRating: string | null
+  reviewStatus: SheetReviewStatus
+  reviewedBy: string | null
+  reviewedAt: string | null
+  reviewNote: string | null
+  lines: SheetLine[]
+}
+
+export type SheetReview = { reviewedBy: string; note: string; checkedLineIds?: number[] }
+
 /** An error from the API, carrying its readable "detail" when there is one. */
 export class ApiError extends Error {
   readonly status: number
@@ -100,10 +164,26 @@ function post<T>(url: string, body?: unknown): Promise<T> {
 
 const enc = encodeURIComponent
 
+/** The original uploaded file, for showing next to what was read from it. */
+export const documentFileUrl = (id: number) => `/api/documents/${id}/file`
+
 export const api = {
   listAircraft: () => request<Aircraft[]>('/api/aircraft'),
   listFindings: (msn: string) => request<Finding[]>(`/api/aircraft/${enc(msn)}/findings`),
   runRules: (msn: string) => post<RulesRun>(`/api/aircraft/${enc(msn)}/rules/run`),
   confirm: (id: number, review: Review) => post<Finding>(`/api/findings/${id}/confirm`, review),
   dismiss: (id: number, review: Review) => post<Finding>(`/api/findings/${id}/dismiss`, review),
+  listAssets: (msn: string) => request<Asset[]>(`/api/aircraft/${enc(msn)}/assets`),
+  listDocuments: (assetId: number) => request<SheetDocument[]>(`/api/assets/${assetId}/documents`),
+  uploadSheet: (assetId: number, kind: SheetKind, file: File) => {
+    const body = new FormData()
+    body.append('sheetKind', kind)
+    body.append('file', file)
+    return request<SheetDocument>(`/api/assets/${assetId}/documents`, { method: 'POST', body })
+  },
+  readDocument: (id: number) => post<SheetDocument>(`/api/documents/${id}/read`),
+  getDocument: (id: number) => request<SheetDocument>(`/api/documents/${id}`),
+  getSheet: (documentId: number) => request<Sheet>(`/api/documents/${documentId}/sheet`),
+  acceptSheet: (id: number, review: SheetReview) => post<Sheet>(`/api/sheets/${id}/accept`, review),
+  rejectSheet: (id: number, review: SheetReview) => post<Sheet>(`/api/sheets/${id}/reject`, review),
 }

@@ -1,8 +1,12 @@
 package io.github.salmankareem1.redelivery.parts;
 
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface LlpStatusSheetRepository extends JpaRepository<LlpStatusSheet, Long> {
 
@@ -14,4 +18,12 @@ public interface LlpStatusSheetRepository extends JpaRepository<LlpStatusSheet, 
             Long assetId, SheetKind sheetKind, SheetReviewStatus reviewStatus);
 
     List<LlpStatusSheet> findByAssetIdOrderByAsOfDateAsc(Long assetId);
+
+    /** The latest sheet read from a document; there is more than one if an earlier reading was rejected. */
+    Optional<LlpStatusSheet> findFirstByDocumentIdOrderByIdDesc(Long documentId);
+
+    /** Locks the row until the transaction ends, so two reviewers can't both decide. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from LlpStatusSheet s where s.id = :id")
+    Optional<LlpStatusSheet> findByIdForUpdate(@Param("id") Long id);
 }

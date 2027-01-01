@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Aircraft, type Finding, type FindingStatus, type RulesRun } from './api.ts'
 import FindingCard from './FindingCard.tsx'
+import StatusSheets from './StatusSheets.tsx'
 
 type Filter = FindingStatus | 'ALL'
 
@@ -68,6 +69,9 @@ export default function AircraftPage({ msn }: { msn: string }) {
         </p>
       )}
 
+      {aircraft && <StatusSheets msn={msn} />}
+
+      <h2>Findings</h2>
       <section className="run">
         <button type="button" onClick={runChecks} disabled={running}>
           {running ? 'Running checks…' : 'Run checks'}

@@ -132,7 +132,7 @@ button.link {
   gap: 12px;
 }
 
-.card-head h2 {
+.card-head h3 {
   font-size: 1.1rem;
   margin: 0;
   flex: 1;
@@ -221,4 +221,148 @@ button.link {
 .confirm-step p {
   margin: 0;
   font-weight: 600;
+}
+
+.page.wide {
+  max-width: 1500px;
+}
+
+.sheets {
+  margin: 24px 0;
+}
+
+.sheets .file {
+  overflow-wrap: anywhere;
+}
+
+.row-actions {
+  white-space: nowrap;
+}
+
+.upload {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: end;
+  margin-top: 16px;
+}
+
+.upload label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.upload select,
+.upload input {
+  font: inherit;
+  padding: 5px 8px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+}
+
+.upload .error,
+.upload .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.original {
+  position: sticky;
+  top: 16px;
+}
+
+.original iframe {
+  width: 100%;
+  height: 80vh;
+  border: 1px solid #cbd5e1;
+}
+
+.original img {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+}
+
+.sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.sheet-header dt {
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.sheet-header dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.flag-summary {
+  font-weight: 600;
+  color: #92400e;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  margin-top: 0;
+  font-size: 0.9rem;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 6px;
+}
+
+/* A monospace font, so look-alike characters such as O and 0 can be told apart */
+.ident {
+  font-family: Consolas, 'Cascadia Mono', Menlo, monospace;
+  white-space: nowrap;
+}
+
+.flagged td {
+  background: #fffbeb;
+  border-bottom-color: transparent;
+}
+
+.flag-reason td {
+  padding-top: 0;
+  border-bottom-color: #e2e8f0;
+}
+
+.flag-reason p {
+  margin: 0;
+  color: #92400e;
+}
+
+@media (max-width: 1100px) {
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .original {
+    position: static;
+  }
+
+  .original iframe {
+    height: 50vh;
+  }
 }

@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { api } from './api.ts'
+import { NAME_KEY, ROLE_KEY } from './reviewer.ts'
 
 type Decision = 'confirm' | 'dismiss'
-
-const NAME_KEY = 'redelivery.reviewer.name'
-const ROLE_KEY = 'redelivery.reviewer.role'
 
 /**
  * Confirm or dismiss one finding. A decision is final, so it is asked twice. The reviewer's name and
