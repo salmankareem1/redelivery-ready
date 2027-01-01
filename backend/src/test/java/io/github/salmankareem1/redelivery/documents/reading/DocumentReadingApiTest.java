@@ -128,7 +128,7 @@ class DocumentReadingApiTest {
                 .andExpect(jsonPath("$[0].status").value("SUCCEEDED"))
                 .andExpect(jsonPath("$[0].model").value("fake-model"))
                 .andExpect(jsonPath("$[0].effort").value("high"))
-                .andExpect(jsonPath("$[0].promptVersion").value("llp-status-sheet-v1"))
+                .andExpect(jsonPath("$[0].promptVersion").value("llp-status-sheet-v2"))
                 .andExpect(jsonPath("$[0].inputTokens").value(2400))
                 .andExpect(jsonPath("$[0].outputTokens").value(700))
                 .andExpect(jsonPath("$[0].rawOutput").isNotEmpty());

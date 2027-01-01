@@ -1,0 +1,146 @@
+{
+  "header": {
+    "engineSerialNumber": "ESN-DEMO-112",
+    "engineModel": "DEMO-ENG-B",
+    "asOfDate": "2026-07-28",
+    "engineTsn": "25503.79",
+    "engineCsn": "13400",
+    "thrustRating": "DEMO-27K"
+  },
+  "lines": [
+    {
+      "page": 1,
+      "row": 1,
+      "partNumber": "DEMO-4526M91P05",
+      "serialNumber": "DEMO6BGG0O",
+      "description": "Fan disk",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "13400",
+          "remaining": "11600",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.82,
+      "note": "Handwritten serial: the last two characters could each be 0 or O."
+    },
+    {
+      "page": 1,
+      "row": 2,
+      "partNumber": "DEMO-5145M86P02",
+      "serialNumber": "DEMOHR0SGI",
+      "description": "Fan shaft",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "6484",
+          "remaining": "18516",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.82,
+      "note": "Handwritten serial: the third character after DEMO is 0 or O."
+    },
+    {
+      "page": 1,
+      "row": 3,
+      "partNumber": "DEMO-2144M93P07",
+      "serialNumber": "DEMOEL55BO",
+      "description": "Stage 1-2 spool",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "13400",
+          "remaining": "16600",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.82,
+      "note": "Handwritten serial: the last character is O or 0."
+    },
+    {
+      "page": 1,
+      "row": 4,
+      "partNumber": "DEMO-8617M69P01",
+      "serialNumber": "DEMOSG2W27",
+      "description": "Stage 4-9 spool",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "13400",
+          "remaining": "16600",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.92,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 5,
+      "partNumber": "DEMO-8182M35P03",
+      "serialNumber": "DEMOHBIION",
+      "description": "Front air seal",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "9674",
+          "remaining": "15326",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.82,
+      "note": "Handwritten serial: the second-to-last character is O or 0."
+    },
+    {
+      "page": 1,
+      "row": 6,
+      "partNumber": "DEMO-4480M12P06",
+      "serialNumber": "DEMOA10BH2",
+      "description": "Rear shaft",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "13400",
+          "remaining": "6600",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.82,
+      "note": "Handwritten serial: the third character after DEMO is 0 or O."
+    },
+    {
+      "page": 1,
+      "row": 7,
+      "partNumber": "DEMO-5185M53P01",
+      "serialNumber": "DEMONBY8WI",
+      "description": "Stage 3 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "13400",
+          "remaining": "11600",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.92,
+      "note": ""
+    }
+  ],
+  "readingNotes": []
+}

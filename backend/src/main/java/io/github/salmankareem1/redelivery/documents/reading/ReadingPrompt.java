@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 /** The system prompt for reading status sheets, versioned by file name so every extraction records which one it used. */
 public final class ReadingPrompt {
 
-    public static final String VERSION = "llp-status-sheet-v1";
+    public static final String VERSION = "llp-status-sheet-v2";
 
     private ReadingPrompt() {
     }

@@ -99,6 +99,66 @@ class ExtractionValidatorTest {
         assertThat(validate(esn001Current()).lines()).allSatisfy(l -> assertThat(l.problems()).isEmpty());
     }
 
+    /** esn001Current with its five serials replaced. */
+    private static ExtractedSheet withSerials(String... serials) {
+        ExtractedSheet s = esn001Current();
+        for (int i = 0; i < serials.length; i++) {
+            String sn = serials[i];
+            s = withLine(s, i + 1, l -> new ExtractedSheet.Line(l.page(), l.row(), l.partNumber(), sn,
+                    l.description(), l.module(), l.limits(), l.confidence(), l.note()));
+        }
+        return s;
+    }
+
+    @Test
+    void serialsWithNoCommonPatternAreNotComparedWithEachOther() {
+        // Position 7 of the first serial is a 5 where the others all happen to have a letter: chance, not a misread
+        ValidatedSheet v = validate(withSerials("DEMO4S59UI", "DEMOA6G8MS", "DEMO82IVSZ", "DEMOGGS8Z5", "DEMO7AASTG"));
+
+        assertThat(v.lines()).allSatisfy(l -> assertThat(l.problems()).isEmpty());
+    }
+
+    @Test
+    void oneMisreadLineDoesNotHideAnother() {
+        // O for 0 on line 1 and I for 1 on line 2, at different positions
+        ValidatedSheet v = validate(withSerials("SN-DEMO-0O1-1", "SN-DEMO-00I-2", "SN-DEMO-001-3", "SN-DEMO-001-4",
+                "SN-DEMO-001-5"));
+
+        assertThat(v.lines()).extracting(ValidatedSheet.Line::valid).containsExactly(false, false, true, true, true);
+    }
+
+    @Test
+    void anUnreadableCharacterNeedsReviewHoweverConfidentTheReaderIs() {
+        ValidatedSheet v = validate(withSerials("SN-DEMO-0?1-1"));
+
+        assertThat(v.lines().get(0).problems())
+                .containsExactly("Serial SN-DEMO-0?1-1 has a character that could not be read");
+        assertThat(v.lines().get(1).valid()).isTrue();
+    }
+
+    @Test
+    void thousandsMayBeGroupedBySpaces() {
+        for (String space : List.of(" ", "\u00A0", "\u2009", "\u202F")) {
+            ValidatedSheet v = validate(withLine(esn001Current(), 1, l -> limits(l, List.of(
+                    new Limit("CYCLES", "30" + space + "000", "15" + space + "650", "14" + space + "350", "")))));
+
+            assertThat(v.lines().get(0).problems()).isEmpty();
+            assertThat(v.lines().get(0).limits().get(0).used()).isEqualByComparingTo("15650");
+        }
+    }
+
+    @Test
+    void wronglyGroupedNumbersAreStillRejected() {
+        // Mixed separators, a group that isn't three digits, two columns read as one
+        for (String bad : List.of("1,234 567", "15 65", "15  650", "15650 14350", "1 5650")) {
+            ValidatedSheet v = validate(withLine(esn001Current(), 1, l -> limits(l, List.of(
+                    new Limit("CYCLES", "30000", bad, "", "")))));
+
+            assertThat(v.lines().get(0).problems()).as(bad).anyMatch(p -> p.contains("is not a number"));
+            assertThat(v.lines().get(0).limits().get(0).used()).isNull();
+        }
+    }
+
     @Test
     void cyclesMustBeWholeButHoursMayHaveDecimals() {
         ValidatedSheet cycles = validate(withLine(esn001Current(), 1, l -> limits(l,

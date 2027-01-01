@@ -1,0 +1,193 @@
+{
+  "header": {
+    "engineSerialNumber": "ESN-DEMO-103",
+    "engineModel": "DEMO-ENG-B",
+    "asOfDate": "2026-08-28",
+    "engineTsn": "26,668.67",
+    "engineCsn": "14,002",
+    "thrustRating": "DEMO-26K"
+  },
+  "lines": [
+    {
+      "page": 1,
+      "row": 1,
+      "partNumber": "DEMO-9905M71P03",
+      "serialNumber": "DEMOB5G3GG",
+      "description": "Fan disk",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20,000",
+          "used": "14,002",
+          "remaining": "5,998",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 2,
+      "partNumber": "DEMO-1077M46P06",
+      "serialNumber": "DEMOB64LSG",
+      "description": "Fan shaft",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "10,073",
+          "remaining": "19,927",
+          "startDate": ""
+        },
+        {
+          "unit": "CALENDAR_DAYS",
+          "limit": "3,650",
+          "used": "1,138",
+          "remaining": "2,512",
+          "startDate": "2023-07-17"
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 3,
+      "partNumber": "DEMO-7505M53P05",
+      "serialNumber": "DEMO2071O1",
+      "description": "Front shaft",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "14,002",
+          "remaining": "15,998",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 4,
+      "partNumber": "DEMO-6987M56P04",
+      "serialNumber": "DEMO6S0ENK",
+      "description": "Stage 3 disk",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25,000",
+          "used": "14,002",
+          "remaining": "10,998",
+          "startDate": ""
+        },
+        {
+          "unit": "CALENDAR_DAYS",
+          "limit": "3,650",
+          "used": "1,745",
+          "remaining": "1,905",
+          "startDate": "2021-11-17"
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 5,
+      "partNumber": "DEMO-2788M43P07",
+      "serialNumber": "DEMOZSB3IR",
+      "description": "Front shaft",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20,000",
+          "used": "14,002",
+          "remaining": "5,998",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 6,
+      "partNumber": "DEMO-5788M39P04",
+      "serialNumber": "DEMOOPBT8O",
+      "description": "Disk",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "14,002",
+          "remaining": "15,998",
+          "startDate": ""
+        },
+        {
+          "unit": "CALENDAR_DAYS",
+          "limit": "3,650",
+          "used": "1,490",
+          "remaining": "2,160",
+          "startDate": "2022-07-30"
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 7,
+      "partNumber": "DEMO-4537M21P02",
+      "serialNumber": "DEMOSCSIX5",
+      "description": "Stage 1 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "14,002",
+          "remaining": "15,998",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 8,
+      "partNumber": "DEMO-9804M47P05",
+      "serialNumber": "DEMOEI5ZBU",
+      "description": "Stage 3 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20,000",
+          "used": "14,002",
+          "remaining": "5,998",
+          "startDate": ""
+        },
+        {
+          "unit": "CALENDAR_DAYS",
+          "limit": "3,650",
+          "used": "1,518",
+          "remaining": "2,132",
+          "startDate": "2022-07-02"
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    }
+  ],
+  "readingNotes": []
+}

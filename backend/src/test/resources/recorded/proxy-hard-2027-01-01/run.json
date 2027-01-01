@@ -1,0 +1,13 @@
+{
+  "name": "proxy-hard-2027-01-01",
+  "documentSet": "hard",
+  "reader": "Proxy: Claude Opus 5.6 inside a Claude Code session, reading each document as an image (zooming in on serial columns) and writing the JSON by hand. Not the app's ClaudeSheetReader: no API call, no structured-output schema, no effort setting.",
+  "date": "2027-01-01",
+  "promptVersion": "llp-status-sheet-v1 (followed as instructions, not sent as a system prompt)",
+  "notes": [
+    "This is a free stand-in, not a measurement of the app. The real run (ClaudeSheetReader through the API) has not been done because it costs money.",
+    "The reader is not independent: the same session built these documents and knew which traps they contain. The values are random and were not known beforehand, and the answer files were not opened before the readings were finished.",
+    "The reader zoomed in by hand on unclear areas, which the app does not do, so the app may do worse on the fax, the faded scan and the handwriting.",
+    "First scoring of these readings did NOT pass: the validator rejected numbers grouped by spaces (15 650), so clean PDFs scored 94.60%, and its look-alike check flagged correct serials that share no common pattern. Both were fixed in the validator and the same readings, unchanged, were scored again. This report is that second scoring, so the pass shows the fixes work on these documents, not on unseen ones."
+  ]
+}

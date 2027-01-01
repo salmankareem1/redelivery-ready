@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class EvaluationReportTest {
 
-    private static final Run RUN = new Run("test", "test reader", "2026-12-30", "v1", List.of("A caveat"));
+    private static final Run RUN = new Run("test", "standard", "test reader", "2026-12-30", "v1", List.of("A caveat"));
 
     private static List<Field> fields(String doc, String format, int correct, Field... others) {
         List<Field> out = new ArrayList<>();
@@ -96,7 +96,7 @@ class EvaluationReportTest {
     void aMissedCorrectionOrAMissingReadingFailsTheRun() {
         List<DocumentScore> set = passingSet();
         set.set(0, doc("clean.pdf", "CLEAN_PDF", fields("clean.pdf", "CLEAN_PDF", 100), List.of(2), List.of(2)));
-        assertThat(passed(new EvaluationReport(RUN, set, List.of()), "Hand corrections")).isFalse();
+        assertThat(passed(new EvaluationReport(RUN, set, List.of()), "Lines only a person can settle")).isFalse();
 
         EvaluationReport incomplete = new EvaluationReport(RUN, passingSet(), List.of("other.pdf"));
         assertThat(passed(incomplete, "Every document has a reading")).isFalse();

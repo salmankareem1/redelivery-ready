@@ -1,0 +1,167 @@
+{
+  "header": {
+    "engineSerialNumber": "ESN-DEMO-107",
+    "engineModel": "DEMO-ENG-B",
+    "asOfDate": "2026-09-17",
+    "engineTsn": "28757.6",
+    "engineCsn": "15114",
+    "thrustRating": "DEMO-32K"
+  },
+  "lines": [
+    {
+      "page": 1,
+      "row": 1,
+      "partNumber": "DEMO-2563M16P07",
+      "serialNumber": "DEMOBOCWNR",
+      "description": "Fan disk",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "15114",
+          "remaining": "4886",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Serial: the character after DEMO is B or 8. A fax line runs through the part number."
+    },
+    {
+      "page": 1,
+      "row": 2,
+      "partNumber": "DEMO-9391M28P01",
+      "serialNumber": "DEMO6125O1",
+      "description": "Fan shaft",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "15114",
+          "remaining": "4886",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.85,
+      "note": "Serial: the second-to-last character looks like the letter O, could be 0."
+    },
+    {
+      "page": 1,
+      "row": 3,
+      "partNumber": "DEMO-8360M93P07",
+      "serialNumber": "DEMO98S0CO",
+      "description": "Front shaft",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "15114",
+          "remaining": "9886",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.85,
+      "note": "Serial: 0 and O are hard to tell apart on this fax."
+    },
+    {
+      "page": 1,
+      "row": 4,
+      "partNumber": "DEMO-4008M19P07",
+      "serialNumber": "DEMO705ZB8",
+      "description": "Stage 3 disk",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "11985",
+          "remaining": "13015",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.7,
+      "note": "Serial: the last two characters could each be B, 8 or 6. A fax line runs through the 8 of the part number."
+    },
+    {
+      "page": 1,
+      "row": 5,
+      "partNumber": "DEMO-2963M87P01",
+      "serialNumber": "DEMOHG3RY1",
+      "description": "Front shaft",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "10329",
+          "remaining": "14671",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.88,
+      "note": "A fax line runs through the part number."
+    },
+    {
+      "page": 1,
+      "row": 6,
+      "partNumber": "DEMO-9387M85P08",
+      "serialNumber": "DEMOSB7B08",
+      "description": "Disk",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "10750",
+          "remaining": "19250",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.75,
+      "note": "Part number: the last character is 8 or 6. Serial: B and 8 are hard to tell apart."
+    },
+    {
+      "page": 1,
+      "row": 7,
+      "partNumber": "DEMO-8873M32P06",
+      "serialNumber": "DEMO6B6EI6",
+      "description": "Stage 1 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "15114",
+          "remaining": "4886",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Serial: the B could be 8, the I is broken. A fax line runs through the part number."
+    },
+    {
+      "page": 1,
+      "row": 8,
+      "partNumber": "DEMO-9779M37P02",
+      "serialNumber": "DEMO68KVMO",
+      "description": "Stage 3 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "15114",
+          "remaining": "4886",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Serial: the second character after DEMO is 8 or 3. A fax line runs through the part number."
+    }
+  ],
+  "readingNotes": [
+    "Low-resolution fax with a vertical line through the part number column."
+  ]
+}

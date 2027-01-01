@@ -1,0 +1,165 @@
+{
+  "header": {
+    "engineSerialNumber": "ESN-DEMO-109",
+    "engineModel": "DEMO-ENG-B",
+    "asOfDate": "2026-08-20",
+    "engineTsn": "22491.89",
+    "engineCsn": "11790",
+    "thrustRating": "DEMO-30K"
+  },
+  "lines": [
+    {
+      "page": 1,
+      "row": 1,
+      "partNumber": "DEMO-6168M97P05",
+      "serialNumber": "DEMOC59FSG",
+      "description": "Fan disk",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "11790",
+          "remaining": "13210",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.93,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 2,
+      "partNumber": "DEMO-7069M85P05",
+      "serialNumber": "DEMOBBI68G",
+      "description": "Fan shaft",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "11790",
+          "remaining": "13210",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.93,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 3,
+      "partNumber": "DEMO-1007M76P05",
+      "serialNumber": "DEMO6CIIX4",
+      "description": "Front shaft",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "11790",
+          "remaining": "13210",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.93,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 4,
+      "partNumber": "DEMO-2425M24P06",
+      "serialNumber": "DEMOHZZN0I",
+      "description": "Stage 3 disk",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "11790",
+          "remaining": "18210",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "A stamp line crosses the serial number."
+    },
+    {
+      "page": 1,
+      "row": 5,
+      "partNumber": "DEMO-1892M56P03",
+      "serialNumber": "DEMOB8RGGS",
+      "description": "Front shaft",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "11790",
+          "remaining": "13210",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "A stamp covers the start of the serial number."
+    },
+    {
+      "page": 1,
+      "row": 6,
+      "partNumber": "DEMO-3279M92P06",
+      "serialNumber": "DEMOIVOOL4",
+      "description": "Disk",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "6740",
+          "remaining": "23260",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.93,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 7,
+      "partNumber": "DEMO-4053M27P09",
+      "serialNumber": "DEMOXOOUGM",
+      "description": "Stage 1 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "11790",
+          "remaining": "8210",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.93,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 8,
+      "partNumber": "DEMO-8694M78P04",
+      "serialNumber": "DEMO582TII",
+      "description": "Stage 3 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "11790",
+          "remaining": "8210",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.93,
+      "note": ""
+    }
+  ],
+  "readingNotes": []
+}

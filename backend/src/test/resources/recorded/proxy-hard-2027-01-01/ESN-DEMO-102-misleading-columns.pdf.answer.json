@@ -1,0 +1,184 @@
+{
+  "header": {
+    "engineSerialNumber": "ESN-DEMO-102",
+    "engineModel": "DEMO-ENG-B",
+    "asOfDate": "2026-08-17",
+    "engineTsn": "25,512.09",
+    "engineCsn": "13,420",
+    "thrustRating": "DEMO-29K"
+  },
+  "lines": [
+    {
+      "page": 1,
+      "row": 1,
+      "partNumber": "DEMO-3546M34P09",
+      "serialNumber": "DEMOI2E3I4",
+      "description": "Fan disk",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "10,118",
+          "remaining": "19,882",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 2,
+      "partNumber": "DEMO-8685M38P04",
+      "serialNumber": "DEMOI2KUPW",
+      "description": "Fan shaft",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25,000",
+          "used": "7,433",
+          "remaining": "17,567",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 3,
+      "partNumber": "DEMO-1522M41P08",
+      "serialNumber": "DEMO4S59UI",
+      "description": "Front shaft",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "7,980",
+          "remaining": "22,020",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 4,
+      "partNumber": "DEMO-8941M48P07",
+      "serialNumber": "DEMOA6G8MS",
+      "description": "Stage 3 disk",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20,000",
+          "used": "13,420",
+          "remaining": "6,580",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 5,
+      "partNumber": "DEMO-6008M43P01",
+      "serialNumber": "DEMO82IVSZ",
+      "description": "Rear seal",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20,000",
+          "used": "10,486",
+          "remaining": "9,514",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 6,
+      "partNumber": "DEMO-4806M48P08",
+      "serialNumber": "DEMO7AASTG",
+      "description": "Front air seal",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20,000",
+          "used": "13,420",
+          "remaining": "6,580",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 7,
+      "partNumber": "DEMO-6617M77P05",
+      "serialNumber": "DEMOS5E101",
+      "description": "Rear shaft",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20,000",
+          "used": "13,420",
+          "remaining": "6,580",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 8,
+      "partNumber": "DEMO-7802M13P03",
+      "serialNumber": "DEMOGGS8Z5",
+      "description": "Stage 2 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "8,895",
+          "remaining": "21,105",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    },
+    {
+      "page": 1,
+      "row": 9,
+      "partNumber": "DEMO-4516M81P05",
+      "serialNumber": "DEMOGEGWA6",
+      "description": "Stage 4 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30,000",
+          "used": "13,420",
+          "remaining": "16,580",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.97,
+      "note": ""
+    }
+  ],
+  "readingNotes": []
+}

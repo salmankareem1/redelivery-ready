@@ -69,6 +69,6 @@ class ClaudeSheetReaderTest {
     void recordsWhichModelAndEffortItUses() {
         assertThat(reader.model()).isEqualTo("claude-opus-5-5");
         assertThat(reader.effort()).isEqualTo("high");
-        assertThat(ReadingPrompt.VERSION).isEqualTo("llp-status-sheet-v1");
+        assertThat(ReadingPrompt.VERSION).isEqualTo("llp-status-sheet-v2");
     }
 }

@@ -19,8 +19,17 @@ public final class EvaluationReport {
     public record Criterion(String name, String result, boolean passed) {
     }
 
-    /** What was read and by what. {@code notes} are caveats printed at the top of the report. */
-    public record Run(String name, String reader, String date, String promptVersion, List<String> notes) {
+    /**
+     * What was read and by what. {@code notes} are caveats printed at the top of the report.
+     *
+     * @param documentSet "hard" for {@code HardDocuments}; empty or "standard" for the documents from the seed data
+     */
+    public record Run(String name, String documentSet, String reader, String date, String promptVersion,
+                      List<String> notes) {
+
+        boolean hard() {
+            return "hard".equals(documentSet);
+        }
     }
 
     private final Run run;
@@ -60,7 +69,7 @@ public final class EvaluationReport {
 
         long expected = scores.stream().mapToLong(s -> s.expectedReview().size()).sum();
         long missed = scores.stream().mapToLong(s -> s.missedReview().size()).sum();
-        out.add(new Criterion("Hand corrections flagged for review", (expected - missed) + " of " + expected,
+        out.add(new Criterion("Lines only a person can settle are flagged for review", (expected - missed) + " of " + expected,
                 expected > 0 && missed == 0));
         return out;
     }
@@ -79,7 +88,8 @@ public final class EvaluationReport {
         if (!notRead.isEmpty()) {
             md.append(", ").append(notRead.size()).append(" without a reading");
         }
-        md.append(" (synthetic, fictional data)\n\n");
+        md.append(run.hard() ? " (the harder set; synthetic, fictional data)\n\n"
+                : " (synthetic, fictional data)\n\n");
         for (String note : run.notes()) {
             md.append("> ").append(note).append("\n>\n");
         }

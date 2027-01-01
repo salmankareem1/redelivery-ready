@@ -41,8 +41,13 @@ import java.util.regex.Pattern;
  */
 public class ExtractionValidator {
 
-    /** Plain digits or comma-grouped thousands, optional minus and decimals: 15650, 15,650, 29127.75, -120. */
-    private static final Pattern NUMBER = Pattern.compile("-?(\\d{1,3}(,\\d{3})+|\\d+)(\\.\\d+)?");
+    /**
+     * Plain digits, or thousands grouped by commas or by spaces (ordinary, no-break or thin), optional minus and
+     * decimals: 15650, 15,650, 15 650, 29127.75, -120. Never a mix of separators.
+     */
+    private static final Pattern NUMBER = Pattern.compile(
+            "-?(\\d{1,3}(,\\d{3})+|\\d{1,3}([ \\u00A0\\u2009\\u202F])\\d{3}(\\3\\d{3})*|\\d+)(\\.\\d+)?");
+    private static final Pattern THOUSANDS_SEPARATOR = Pattern.compile("[, \\u00A0\\u2009\\u202F]");
 
     // Column sizes from V2__llp_model.sql
     private static final int PART_NUMBER_MAX = 60;
@@ -297,6 +302,10 @@ public class ExtractionValidator {
      * Within one sheet: a look-alike letter where every other value of the same layout has a digit at that position
      * (or a look-alike digit where they all have a letter), e.g. DEM0-LPT-D1 among DEMO-... part numbers. Needs at
      * least two other values to compare with; works without any accepted sheet.
+     *
+     * <p>Only meaningful when the other values share a pattern of letters and digits. Serials with no common
+     * pattern (L8B16N, GNZ305, ...) differ at most positions anyway, so they are not checked here. One mixed
+     * position is allowed, so that a misread on another line doesn't switch the check off.
      */
     private static List<ValidatedSheet.Line> markOddCharacters(List<ValidatedSheet.Line> lines, String label,
                                                                Function<ValidatedSheet.Line, String> value) {
@@ -306,7 +315,7 @@ public class ExtractionValidator {
             List<String> others = v == null ? List.of() : lines.stream().filter(o -> o != l).map(value)
                     .filter(o -> o != null && sameLayout(o, v)).toList();
             List<String> odd = new ArrayList<>();
-            for (int i = 0; others.size() >= 2 && i < v.length(); i++) {
+            for (int i = 0; others.size() >= 2 && sharePattern(others) && i < v.length(); i++) {
                 char c = Character.toUpperCase(v.charAt(i));
                 int at = i;
                 if (Character.isLetter(c) && LOOK_ALIKE_LETTERS.indexOf(c) >= 0
@@ -325,6 +334,19 @@ public class ExtractionValidator {
 
     private static final String LOOK_ALIKE_LETTERS = "OQDILZSGB";
     private static final String LOOK_ALIKE_DIGITS = "012568";
+
+    /** True if the values (all of one layout) have letters and digits in the same places, bar one position. */
+    private static boolean sharePattern(List<String> values) {
+        int mixed = 0;
+        for (int i = 0; i < values.get(0).length(); i++) {
+            int at = i;
+            long digits = values.stream().filter(v -> Character.isDigit(v.charAt(at))).count();
+            if (digits > 0 && digits < values.size()) {
+                mixed++;
+            }
+        }
+        return mixed <= 1;
+    }
 
     /** Same length, with separators (anything not a letter or digit) in the same places. */
     private static boolean sameLayout(String a, String b) {
@@ -404,6 +426,13 @@ public class ExtractionValidator {
         }
         if (serial == null) {
             problems.add("No serial number");
+        }
+        // The prompt asks for ? in place of a character that can't be read
+        if (partNumber != null && partNumber.contains("?")) {
+            problems.add("Part number " + partNumber + " has a character that could not be read");
+        }
+        if (serial != null && serial.contains("?")) {
+            problems.add("Serial " + serial + " has a character that could not be read");
         }
         Integer page = in.page() != null && in.page() >= 1 ? in.page() : null;
         Integer row = in.row() != null && in.row() >= 1 ? in.row() : null;
@@ -547,7 +576,7 @@ public class ExtractionValidator {
             problems.add(capitalise(label) + " '" + s + "' is not a number");
             return null;
         }
-        BigDecimal value = new BigDecimal(s.replace(",", ""));
+        BigDecimal value = new BigDecimal(THOUSANDS_SEPARATOR.matcher(s).replaceAll(""));
         if (value.scale() > 2 || value.precision() - value.scale() > maxIntegerDigits) {
             problems.add(capitalise(label) + " '" + s + "' is too large or too precise to store");
             return null;

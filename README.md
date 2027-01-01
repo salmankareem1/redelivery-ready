@@ -76,11 +76,15 @@ Frontend tests use Vitest and React Testing Library with a fake API, so no backe
 
 `mvn test` also generates the synthetic LLP status-sheet documents the AI extraction will be measured against, into `backend/target/synthetic-documents/` (52 documents, each with a `<file>.expected.json` answer file). They are built from the seed data in two layouts of this project's own design: clean PDFs, degraded image-only scans (PDF and JPEG), a table split across two pages, and a hand-written correction. Every page is marked as a fictional test document. To write them elsewhere: `mvn test -Dtest=SyntheticDocumentsTest -Dsynthetic.out=<folder>`.
 
+A **harder set** of 15 documents goes to `backend/target/synthetic-documents-hard/`: 18 parts in small print, misleading extra columns, cycle and calendar limits together, `15 650` style numbers, text addressed to AI readers, a fax, a faded copy, stains and a stamp, a sideways scan, a phone photo, handwriting, a hand-corrected serial, a blotted serial and a missing page. The values are random (the same on every run), and the serials are full of look-alikes such as O/0 and I/1.
+
 ### Reading evaluation
 
 `mvn test -Pevaluation` scores saved AI readings of the 52 synthetic documents against their answer files, after the app's own validator, and writes a report to `docs/evaluation/<run>.md`. Each field is **correct**, **caught** (wrong, but flagged for review) or **silent** (wrong and not flagged). It never calls the API: it replays answers saved under `backend/src/test/resources/recorded/<run>/` (choose with `-Devaluation.run=<run>`). Normal `mvn test` skips it.
 
-The only run so far, [`proxy-2026-12-30`](docs/evaluation/proxy-2026-12-30.md), is a **free stand-in, not a measurement of the app**. Claude read each document in a Claude Code session and wrote the answers by hand, without the app's API call, schema or effort setting. That session also built the documents, so it wasn't an independent reader. Result: 2600 of 2600 fields correct, 0 silent errors, all 3 hand corrections flagged, and 1 cautious flag on a value that was actually right. The real measurement (the app's `ClaudeSheetReader` through the API) is postponed because it costs money.
+The first run, [`proxy-2026-12-30`](docs/evaluation/proxy-2026-12-30.md), is a **free stand-in, not a measurement of the app**. Claude read each document in a Claude Code session and wrote the answers by hand, without the app's API call, schema or effort setting. That session also built the documents, so it wasn't an independent reader. Result: 2600 of 2600 fields correct, 0 silent errors, all 3 hand corrections flagged, and 1 cautious flag on a value that was actually right. The real measurement (the app's `ClaudeSheetReader` through the API) is postponed because it costs money.
+
+The second run, [`proxy-hard-2027-01-01`](docs/evaluation/proxy-hard-2027-01-01.md), does the same with the 15 harder documents, again as a **free stand-in, not a measurement of the app**. The first scoring **failed**: the validator couldn't read numbers grouped by spaces, and it flagged correct serials by mistake. After fixing both, the same readings gave 1287 of 1288 fields correct and 0 silent errors; the one wrong field is the blotted serial, which was flagged. All 20 lines only a person can settle were flagged, plus 23 lines that were right but hard to read (fax, faded, stamped and handwritten pages).
 
 ### The safety net under the AI
 
@@ -89,7 +93,8 @@ The AI's own confidence can't reveal a *confident* misread, so the validator run
 - **Within the sheet:**
   - the figures must add up (limit − used = remaining);
   - cycles, landings and days must be whole numbers;
-  - a look-alike character where every similar serial or part number on the sheet has the other kind (O among 0s, 5 among Ss).
+  - a look-alike character where every similar serial or part number on the sheet has the other kind (O among 0s, 5 among Ss); skipped when the values share no common pattern;
+  - a `?`, which the reader puts in place of a character it can't read.
 - **Against the engine's last accepted sheet:**
   - serial or part numbers that differ only by look-alikes (O/0, I/1, S/5, B/8);
   - a serial that belongs to another part (rows read out of line);

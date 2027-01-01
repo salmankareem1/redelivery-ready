@@ -1,0 +1,167 @@
+{
+  "header": {
+    "engineSerialNumber": "ESN-DEMO-108",
+    "engineModel": "DEMO-ENG-B",
+    "asOfDate": "2026-09-07",
+    "engineTsn": "33596.05",
+    "engineCsn": "17631",
+    "thrustRating": "DEMO-27K"
+  },
+  "lines": [
+    {
+      "page": 1,
+      "row": 1,
+      "partNumber": "DEMO-1051M20P04",
+      "serialNumber": "DEMOCIIB6G",
+      "description": "Fan disk",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "17631",
+          "remaining": "7369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Very faint print: serial characters I I could be 1."
+    },
+    {
+      "page": 1,
+      "row": 2,
+      "partNumber": "DEMO-7368M87P07",
+      "serialNumber": "DEMOV1L150",
+      "description": "Fan shaft",
+      "module": "FAN/LPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "17631",
+          "remaining": "12369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Very faint print."
+    },
+    {
+      "page": 1,
+      "row": 3,
+      "partNumber": "DEMO-4758M43P07",
+      "serialNumber": "DEMOEKOGGG",
+      "description": "Front shaft",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "17631",
+          "remaining": "12369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Very faint print."
+    },
+    {
+      "page": 1,
+      "row": 4,
+      "partNumber": "DEMO-3114M51P06",
+      "serialNumber": "DEMOOBOG08",
+      "description": "Stage 3 disk",
+      "module": "HPC",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "30000",
+          "used": "17631",
+          "remaining": "12369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.7,
+      "note": "Very faint print: the last character of the part number is 6 or 8, O and 0 in the serial are unclear."
+    },
+    {
+      "page": 1,
+      "row": 5,
+      "partNumber": "DEMO-2735M12P02",
+      "serialNumber": "DEMOF01223",
+      "description": "Front shaft",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "17631",
+          "remaining": "2369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Very faint print."
+    },
+    {
+      "page": 1,
+      "row": 6,
+      "partNumber": "DEMO-3980M10P02",
+      "serialNumber": "DEMOOZZVRO",
+      "description": "Disk",
+      "module": "HPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "17631",
+          "remaining": "7369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Very faint print."
+    },
+    {
+      "page": 1,
+      "row": 7,
+      "partNumber": "DEMO-2848M99P03",
+      "serialNumber": "DEMO286WG7",
+      "description": "Stage 1 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "25000",
+          "used": "17631",
+          "remaining": "7369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Very faint print."
+    },
+    {
+      "page": 1,
+      "row": 8,
+      "partNumber": "DEMO-8100M41P03",
+      "serialNumber": "DEMO16PPNV",
+      "description": "Stage 3 disk",
+      "module": "LPT",
+      "limits": [
+        {
+          "unit": "CYCLES",
+          "limit": "20000",
+          "used": "17631",
+          "remaining": "2369",
+          "startDate": ""
+        }
+      ],
+      "confidence": 0.8,
+      "note": "Very faint print."
+    }
+  ],
+  "readingNotes": [
+    "The whole page is very faint."
+  ]
+}
