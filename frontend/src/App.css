@@ -155,6 +155,46 @@ button.link {
   background: #b45309;
 }
 
+.badge.level-high {
+  background: #b91c1c;
+}
+
+.badge.level-medium {
+  background: #b45309;
+}
+
+.badge.not-assessed {
+  background: #fff;
+  color: #92400e;
+  border: 1px solid #92400e;
+}
+
+.priority {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.msn {
+  white-space: nowrap;
+}
+
+.days {
+  display: block;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.why {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.why .gap {
+  color: #92400e;
+}
+
 .status {
   font-size: 0.8rem;
   color: #475569;

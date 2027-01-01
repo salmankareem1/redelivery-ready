@@ -134,6 +134,38 @@ class RulesEngineSeedDataTest {
                 .hasSize(5);
     }
 
+    @Test
+    void checkingFindsTheSameDiscrepanciesAsRunningButSavesNothing() {
+        List<Long> ids = assetRepository.findAll().stream().map(Asset::getId).toList();
+        List<String> checked = ids.stream().map(engine::check).peek(c -> {
+            assertThat(c.hasCurrentSheet()).isTrue();
+            assertThat(c.hasAcceptedSheet()).isTrue();
+        }).flatMap(c -> c.fingerprints().stream()).toList();
+        assertThat(findingRepository.count()).isZero();
+
+        runAll();
+
+        assertThat(checked).hasSize(3).containsExactlyInAnyOrderElementsOf(
+                findingRepository.findAll().stream().map(Finding::getFingerprint).toList());
+    }
+
+    @Test
+    void checkingSaysWhichSheetIsMissing() {
+        Asset fitted = assetRepository.findByAssetTypeAndSerialNumber(AssetType.ENGINE, "ESN-DEMO-001").orElseThrow();
+        Asset engineWithoutSheets = em.persist(new Asset(null, AssetType.ENGINE, null, "Demo Engines", "DEMO", null,
+                "ESN-DEMO-900", null));
+        assertThat(engine.check(engineWithoutSheets.getId()).hasCurrentSheet()).isFalse();
+
+        em.persist(new LlpStatusSheet(engineWithoutSheets, null, LocalDate.of(2026, 12, 20), SheetKind.CURRENT,
+                null, null, null));
+        em.flush();
+
+        SheetCheck check = engine.check(engineWithoutSheets.getId());
+        assertThat(check.hasCurrentSheet()).isTrue();
+        assertThat(check.hasAcceptedSheet()).isFalse();
+        assertThat(engine.check(fitted.getId()).hasAcceptedSheet()).isTrue();
+    }
+
     private RunSummary engine(Long assetId) {
         return engine.run(assetId);
     }

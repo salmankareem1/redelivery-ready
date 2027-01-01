@@ -69,6 +69,26 @@ public class RulesEngine {
         return new RunSummary(assetId, created, alreadyKnown, null);
     }
 
+    /**
+     * What the rules see on the asset's latest accepted sheets right now. Saves nothing: it tells which saved
+     * findings still apply, and whether there are discrepancies nobody has raised yet.
+     */
+    @Transactional(readOnly = true)
+    public SheetCheck check(Long assetId) {
+        Optional<Comparison> loaded = loader.load(assetId);
+        if (loaded.isEmpty()) {
+            return new SheetCheck(false, false, Set.of());
+        }
+        Comparison comparison = loaded.get();
+        Set<String> fingerprints = new HashSet<>();
+        for (Rule rule : rules) {
+            for (RuleHit hit : rule.evaluate(comparison)) {
+                fingerprints.add(fingerprint(rule.code(), comparison.current().getAsset(), comparison, hit));
+            }
+        }
+        return new SheetCheck(true, comparison.accepted().isPresent(), fingerprints);
+    }
+
     /** SHA-256 of what identifies a hit. Changing this would make old findings look new, so don't. */
     static String fingerprint(String ruleCode, Asset asset, Comparison comparison, RuleHit hit) {
         String source = String.join("|",

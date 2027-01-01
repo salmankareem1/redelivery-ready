@@ -9,6 +9,22 @@ export type Aircraft = {
   scheduledRedeliveryDate: string
 }
 
+export type RiskLevel = 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE'
+
+/** One aircraft's priority: how it was scored, and what could not be assessed. */
+export type AircraftRisk = {
+  msn: string
+  model: string
+  lessee: string
+  scheduledRedeliveryDate: string
+  daysToReturn: number
+  score: number
+  level: RiskLevel
+  reasons: string[]
+  gaps: string[]
+  outdatedFindings: number
+}
+
 export type Severity = 'INFO' | 'WARNING' | 'CRITICAL'
 export type FindingStatus = 'OPEN' | 'CONFIRMED' | 'DISMISSED'
 
@@ -169,6 +185,7 @@ export const documentFileUrl = (id: number) => `/api/documents/${id}/file`
 
 export const api = {
   listAircraft: () => request<Aircraft[]>('/api/aircraft'),
+  portfolioRisk: () => request<AircraftRisk[]>('/api/portfolio/risk'),
   listFindings: (msn: string) => request<Finding[]>(`/api/aircraft/${enc(msn)}/findings`),
   runRules: (msn: string) => post<RulesRun>(`/api/aircraft/${enc(msn)}/rules/run`),
   confirm: (id: number, review: Review) => post<Finding>(`/api/findings/${id}/confirm`, review),

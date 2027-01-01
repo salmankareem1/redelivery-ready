@@ -34,6 +34,18 @@ redelivery:
     effort: ${REDELIVERY_AI_EFFORT:high}
     # Lines the reader is less sure of than this go to NEEDS_REVIEW
     min-confidence: 0.90
+  risk:
+    # Priority score = points for outstanding findings x how close the return is. These weights are this project's
+    # own judgement, not an industry standard.
+    open: { critical: 20, warning: 5 }
+    confirmed: { critical: 30, warning: 10 }   # a person agreed it is real, and nothing marks it resolved yet
+    bands:                                     # days to return, including max-days; overdue counts as nearest
+      - { max-days: 90, multiplier: 3 }
+      - { max-days: 180, multiplier: 2 }
+      - { max-days: 365, multiplier: 1.5 }
+    later-multiplier: 1
+    high-from: 40
+    medium-from: 15
 
 management:
   endpoints:
