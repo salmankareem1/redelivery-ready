@@ -37,6 +37,18 @@ export type ReviewItem = {
   | { kind: 'FINDING'; severity: Severity; ruleCode: string; partNumber: string | null }
 )
 
+/** The user's own figures; null while a field is empty. */
+export type DelayCostRequest = {
+  dailyRent: number | null
+  otherDailyCosts: number | null
+  lowDays: number | null
+  expectedDays: number | null
+  highDays: number | null
+}
+
+export type DelayCase = { days: number; cost: number }
+export type DelayCost = { costPerDay: number; low: DelayCase; expected: DelayCase; high: DelayCase }
+
 export type Severity = 'INFO' | 'WARNING' | 'CRITICAL'
 export type FindingStatus = 'OPEN' | 'CONFIRMED' | 'DISMISSED'
 
@@ -199,6 +211,7 @@ export const api = {
   listAircraft: () => request<Aircraft[]>('/api/aircraft'),
   portfolioRisk: () => request<AircraftRisk[]>('/api/portfolio/risk'),
   portfolioReviews: () => request<ReviewItem[]>('/api/portfolio/reviews'),
+  delayCost: (figures: DelayCostRequest) => post<DelayCost>('/api/delay-cost', figures),
   listFindings: (msn: string) => request<Finding[]>(`/api/aircraft/${enc(msn)}/findings`),
   runRules: (msn: string) => post<RulesRun>(`/api/aircraft/${enc(msn)}/rules/run`),
   confirm: (id: number, review: Review) => post<Finding>(`/api/findings/${id}/confirm`, review),

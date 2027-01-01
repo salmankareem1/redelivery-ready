@@ -2,7 +2,7 @@
 
 An open-source learning project: a tool that reads aircraft life-limited part (LLP) records, checks them against rules, and helps a lessor see which lease returns are at risk and what that could cost.
 
-> **Status:** In active development. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload, AI extraction with Java validation, and the screen where a person accepts or rejects each reading are built and tested with fake and saved AI answers; it has not yet been run against the real API or measured. Decide stage: the priority score and the review-first list are built; cost of delay is not.
+> **Status:** In active development. Data model, remaining-life calculator, rules engine (Check stage), findings API and findings page are in place. Document reading (Read stage): upload, AI extraction with Java validation, and the screen where a person accepts or rejects each reading are built and tested with fake and saved AI answers; it has not yet been run against the real API or measured. Decide stage: priority score, review-first list and a cost-of-delay calculator.
 > **Data:** everything in this repository is synthetic. No real lessor, lessee, aircraft or maintenance records are used.
 
 ## What it looks like
@@ -144,6 +144,7 @@ Severities for the serial and cycle rules follow `docs/questions.md` Q17 and Q20
 |---|---|
 | `GET /api/portfolio/risk` | Every aircraft with its priority score, the reasons for it and what could not be assessed, most urgent first. |
 | `GET /api/portfolio/reviews` | Everything waiting for a person: sheets to review and open findings, most urgent first. |
+| `POST /api/delay-cost` | Works out the cost of a late return from the figures sent. Nothing is stored. |
 | `POST /api/aircraft/{msn}/rules/run` | Runs the rules on every engine fitted to the aircraft. Safe to repeat: known findings are not saved again. |
 | `GET /api/aircraft/{msn}/findings?status=OPEN` | The aircraft's findings, most severe first. `status` is optional (`OPEN`, `CONFIRMED`, `DISMISSED`). |
 | `POST /api/findings/{id}/confirm` | A reviewer agrees the finding is real. Body: `{"reviewedBy": "...", "reviewerRole": "...", "note": "..."}` |
@@ -197,12 +198,16 @@ The multiplier is ×3 up to 90 days before the return (or overdue), ×2 up to 18
 
 The portfolio page also lists every sheet waiting for review and every open finding, across all aircraft. Each is ranked by its own points × the same multiplier. A waiting sheet counts as an open critical finding (20 points), because nobody knows yet what it will show, and it comes before findings with the same urgency, because accepting it can replace them. It doesn't add to the aircraft's score.
 
+### Cost of delay
+
+On each aircraft's page: **days late × (daily rent + other daily costs)**, for a low, an expected and a high number of days. You enter every figure. The fields start empty because this project has no reliable public figures to suggest, and nothing is saved. It multiplies your assumptions; it doesn't predict how late an aircraft will be.
+
 ## Roadmap
 
 - [x] Week 0: project skeleton
 - [ ] Week 1: domain glossary, data model, synthetic data generator (glossary, data model and seed data done)
 - [ ] Week 2: document reading (AI extraction; synthetic test documents done) and rules engine (first six rules done)
-- [ ] Week 3: risk scoring, cost of delay, portfolio dashboard
+- [x] Week 3: risk scoring, cost of delay, portfolio dashboard
 - [ ] Week 4: demo, write-up, results
 
 ## License

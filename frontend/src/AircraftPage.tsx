@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Aircraft, type Finding, type FindingStatus, type RulesRun } from './api.ts'
 import FindingCard from './FindingCard.tsx'
+import DelayCostForm from './DelayCostForm.tsx'
 import StatusSheets from './StatusSheets.tsx'
 
 type Filter = FindingStatus | 'ALL'
@@ -123,6 +124,8 @@ export default function AircraftPage({ msn }: { msn: string }) {
       {shown.map((f) => (
         <FindingCard key={f.id} finding={f} onReviewed={loadFindings} />
       ))}
+
+      {aircraft && <DelayCostForm />}
     </>
   )
 }
